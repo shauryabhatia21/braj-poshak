@@ -264,7 +264,7 @@ export function HeroSection() {
                       }`}
                     >
                       <img
-                        src={look.product.images[0] || "/images/logo.jpg"}
+                        src={look.product.images[0] || settings.brandImages?.logo || "/images/logo.jpg"}
                         alt={look.tag}
                         className="w-7 h-7 rounded-full object-cover border border-[#722F37]/40"
                       />

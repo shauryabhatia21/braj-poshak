@@ -20,6 +20,7 @@ export default async function HomePage() {
   const store = await readStore();
   return (
     <StoreProvider
+      initialCategories={store.categories}
       initialProducts={store.products}
       initialSettings={store.settings}
     >

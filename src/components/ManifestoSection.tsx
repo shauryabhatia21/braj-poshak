@@ -3,6 +3,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
+import { useStore } from "./StoreProvider";
 
 const LINES = [
   "Every thread is a quiet prayer.",
@@ -96,6 +97,10 @@ function DeityArchFrame({
 }
 
 export function ManifestoSection() {
+  const { settings } = useStore();
+  const krishnaSrc = settings.brandImages?.krishna || "/images/krishna.jpg";
+  const radhaSrc = settings.brandImages?.radha || "/images/radha.jpg";
+
   return (
     <section className="relative w-full overflow-hidden bg-gradient-to-b from-[#F4EBDC] via-[#E8DCC6] to-[#DFCEB2] text-[#4E1D24] py-16 sm:py-24 px-4 sm:px-6 border-y border-[#B7A89A]">
       {/* Subtle Sacred Radial Light Bloom */}
@@ -108,12 +113,12 @@ export function ManifestoSection() {
         {/* Mobile Prominent Darshan Pair Above Verse (100% Static Portraits, Glowing Aura Behind) */}
         <div className="flex md:hidden items-center justify-center gap-5 sm:gap-8 mb-10 pt-2">
           <DeityArchFrame
-            src="/images/krishna.jpg"
+            src={krishnaSrc}
             alt="Shri Krishna"
             title="Shri Krishna"
           />
           <DeityArchFrame
-            src="/images/radha.jpg"
+            src={radhaSrc}
             alt="Shri Radha Rani"
             title="Radha Rani"
             reverseSpin
@@ -124,7 +129,7 @@ export function ManifestoSection() {
           {/* Desktop Left Sanctuary Arch (Static Upright Portrait) */}
           <div className="hidden md:flex md:col-span-3 justify-center">
             <DeityArchFrame
-              src="/images/krishna.jpg"
+              src={krishnaSrc}
               alt="Shri Krishna"
               title="Shri Krishna"
             />
@@ -175,7 +180,7 @@ export function ManifestoSection() {
           {/* Desktop Right Sanctuary Arch (Static Upright Portrait) */}
           <div className="hidden md:flex md:col-span-3 justify-center">
             <DeityArchFrame
-              src="/images/radha.jpg"
+              src={radhaSrc}
               alt="Shri Radha Rani"
               title="Shri Radha Rani"
               reverseSpin

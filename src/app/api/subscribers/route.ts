@@ -2,9 +2,36 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
-import { firestoreSetDoc, isFirebaseConfigured } from "@/lib/firebase-rest";
+import { isAdminAuthenticated } from "@/lib/auth";
+import {
+  firestoreListCollection,
+  firestoreSetDoc,
+  isFirebaseConfigured,
+} from "@/lib/firebase-rest";
 
 const SUBSCRIBERS_PATH = path.join(process.cwd(), "data", "subscribers.json");
+
+export async function GET() {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (isFirebaseConfigured()) {
+    const subscribers = await firestoreListCollection<{
+      email: string;
+      subscribedAt: string;
+    }>("subscribers");
+    return NextResponse.json({ subscribers });
+  }
+  let list: Array<{ email: string; subscribedAt: string }> = [];
+  if (fs.existsSync(SUBSCRIBERS_PATH)) {
+    try {
+      list = JSON.parse(fs.readFileSync(SUBSCRIBERS_PATH, "utf-8"));
+    } catch {
+      list = [];
+    }
+  }
+  return NextResponse.json({ subscribers: list });
+}
 
 export async function POST(req: NextRequest) {
   try {

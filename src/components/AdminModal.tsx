@@ -4,11 +4,14 @@ import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Check,
+  Cloud,
+  FolderTree,
   ImagePlus,
   Lock,
   LogOut,
   Pencil,
   Plus,
+  RefreshCw,
   Settings,
   Tag,
   Trash2,
@@ -16,9 +19,21 @@ import {
 } from "lucide-react";
 import { useStore } from "./StoreProvider";
 import { formatPrice } from "@/lib/format";
-import { CategoryId, Coupon, Product } from "@/lib/types";
+import { CategoryId, CategoryItem, Coupon, Product } from "@/lib/types";
 
-type AdminTab = "products" | "coupons" | "settings";
+type AdminTab = "products" | "categories" | "coupons" | "settings";
+
+interface FirebaseStatus {
+  configured: boolean;
+  projectId: string | null;
+  counts: {
+    products: number;
+    categories: number;
+    coupons: number;
+    mediaDocs: number;
+    subscribers: number;
+  };
+}
 
 const EMPTY_FORM = {
   id: "",
@@ -35,8 +50,15 @@ const EMPTY_FORM = {
 };
 
 export function AdminModal() {
-  const { adminOpen, setAdminOpen, products, settings, refreshStore, showToast } =
-    useStore();
+  const {
+    adminOpen,
+    setAdminOpen,
+    categories,
+    products,
+    settings,
+    refreshStore,
+    showToast,
+  } = useStore();
 
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [email, setEmail] = useState("");
@@ -67,6 +89,19 @@ export function AdminModal() {
     settings.announcements.join("\n")
   );
 
+  const [catEditingId, setCatEditingId] = useState<string | null>(null);
+  const [catLabel, setCatLabel] = useState("");
+  const [catShortLabel, setCatShortLabel] = useState("");
+  const [catSubtitle, setCatSubtitle] = useState("");
+  const [catImage, setCatImage] = useState("");
+  const [catOrder, setCatOrder] = useState("1");
+  const [savingCat, setSavingCat] = useState(false);
+
+  const [firebaseStatus, setFirebaseStatus] = useState<FirebaseStatus | null>(
+    null
+  );
+  const [syncingFirebase, setSyncingFirebase] = useState(false);
+
   useEffect(() => {
     setWaNumber(settings.whatsappNumber);
     setAnnouncementText(settings.announcements.join("\n"));
@@ -80,6 +115,25 @@ export function AdminModal() {
     setDraftPrices(next);
   }, [products]);
 
+  const loadAdminExtras = async () => {
+    try {
+      const [cRes, fbRes] = await Promise.all([
+        fetch("/api/admin/coupons", { cache: "no-store" }),
+        fetch("/api/admin/firebase-sync", { cache: "no-store" }),
+      ]);
+      if (cRes.ok) {
+        const cData = (await cRes.json()) as { coupons?: Coupon[] };
+        setCoupons(cData.coupons || []);
+      }
+      if (fbRes.ok) {
+        const fbData = (await fbRes.json()) as FirebaseStatus;
+        setFirebaseStatus(fbData);
+      }
+    } catch {
+      // ignore optional load errors
+    }
+  };
+
   useEffect(() => {
     if (!adminOpen) return;
     (async () => {
@@ -88,11 +142,7 @@ export function AdminModal() {
         const data = (await res.json()) as { authenticated?: boolean };
         setAuthenticated(Boolean(data.authenticated));
         if (data.authenticated) {
-          const cRes = await fetch("/api/admin/coupons", { cache: "no-store" });
-          if (cRes.ok) {
-            const cData = (await cRes.json()) as { coupons?: Coupon[] };
-            setCoupons(cData.coupons || []);
-          }
+          await loadAdminExtras();
         }
       } catch {
         setAuthenticated(false);
@@ -120,11 +170,7 @@ export function AdminModal() {
       }
       setAuthenticated(true);
       setPassword("");
-      const cRes = await fetch("/api/admin/coupons", { cache: "no-store" });
-      if (cRes.ok) {
-        const cData = (await cRes.json()) as { coupons?: Coupon[] };
-        setCoupons(cData.coupons || []);
-      }
+      await loadAdminExtras();
       showToast("Braj Poshak Studio Vault unlocked");
     } finally {
       setAuthBusy(false);
@@ -503,6 +549,107 @@ export function AdminModal() {
     }
   };
 
+  const resetCategoryForm = () => {
+    setCatEditingId(null);
+    setCatLabel("");
+    setCatShortLabel("");
+    setCatSubtitle("");
+    setCatImage("");
+    setCatOrder(String(categories.length + 1));
+  };
+
+  const startEditCategory = (c: CategoryItem) => {
+    setCatEditingId(c.id);
+    setCatLabel(c.label);
+    setCatShortLabel(c.shortLabel);
+    setCatSubtitle(c.subtitle);
+    setCatImage(c.image);
+    setCatOrder(String(c.order));
+  };
+
+  const saveCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!catLabel.trim()) return;
+    setSavingCat(true);
+    try {
+      const res = await fetch("/api/admin/categories", {
+        method: catEditingId ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: catEditingId || undefined,
+          label: catLabel.trim(),
+          shortLabel: catShortLabel.trim() || catLabel.trim(),
+          subtitle: catSubtitle.trim() || "Curated Poshaks",
+          image: catImage.trim() || undefined,
+          order: Number(catOrder || categories.length + 1),
+        }),
+      });
+      if (res.status === 401) {
+        setAuthenticated(false);
+        showToast("Session expired — please sign in again");
+        return;
+      }
+      if (res.ok) {
+        await refreshStore();
+        await loadAdminExtras();
+        resetCategoryForm();
+        showToast(catEditingId ? "Category updated live" : "Category added live");
+      } else {
+        const err = (await res.json().catch(() => ({}))) as { error?: string };
+        showToast(err.error || "Could not save category");
+      }
+    } finally {
+      setSavingCat(false);
+    }
+  };
+
+  const deleteCategory = async (id: string) => {
+    if (!confirm("Delete this category from the storefront?")) return;
+    const res = await fetch(`/api/admin/categories?id=${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
+    if (res.status === 401) {
+      setAuthenticated(false);
+      showToast("Session expired — please sign in again");
+      return;
+    }
+    if (res.ok) {
+      await refreshStore();
+      await loadAdminExtras();
+      showToast("Category removed");
+    } else {
+      showToast("Could not delete category");
+    }
+  };
+
+  const syncAllToFirebase = async () => {
+    setSyncingFirebase(true);
+    try {
+      const res = await fetch("/api/admin/firebase-sync", { method: "POST" });
+      if (res.status === 401) {
+        setAuthenticated(false);
+        showToast("Session expired — please sign in again");
+        return;
+      }
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        mediaUploaded?: number;
+        error?: string;
+      };
+      if (res.ok && data.ok) {
+        await refreshStore();
+        await loadAdminExtras();
+        showToast(
+          `Synced ${data.mediaUploaded ?? 0} photos & live catalog to Firebase!`
+        );
+      } else {
+        showToast(data.error || "Firebase sync failed.");
+      }
+    } finally {
+      setSyncingFirebase(false);
+    }
+  };
+
   if (!adminOpen) return null;
 
   return (
@@ -617,8 +764,9 @@ export function AdminModal() {
                   {(
                     [
                       ["products", "Products & Photos", Plus],
+                      ["categories", "Categories", FolderTree],
                       ["coupons", "Coupons", Tag],
-                      ["settings", "Settings", Settings],
+                      ["settings", "Settings & Cloud", Settings],
                     ] as const
                   ).map(([id, label, Icon]) => (
                     <button
@@ -729,11 +877,11 @@ export function AdminModal() {
                           >
                             <option value="midrange">Mid Range Poshak</option>
                             <option value="uppermid">Upper Mid-Range Poshak</option>
-                            <option value="premium">Premium Silk Poshak</option>
-                            <option value="lights">LED Aarti Poshak</option>
-                            <option value="simple">Nitya Seva Cotton</option>
-                            <option value="shringar">Mukut &amp; Shringar</option>
-                            <option value="seva">Singhasan &amp; Seva</option>
+                            {categories.map((cat) => (
+                              <option key={cat.id} value={cat.id}>
+                                {cat.label}
+                              </option>
+                            ))}
                           </select>
 
                           <input
@@ -935,6 +1083,126 @@ export function AdminModal() {
                   </div>
                 )}
 
+                {tab === "categories" && (
+                  <div className="space-y-5">
+                    <form
+                      onSubmit={saveCategory}
+                      className="rounded-3xl bg-[#160C10] border border-[#B7A89A]/30 p-4 space-y-3"
+                    >
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-serif text-lg font-bold">
+                          {catEditingId ? "Edit Category" : "Add Store Category"}
+                        </h3>
+                        {catEditingId && (
+                          <button
+                            type="button"
+                            onClick={resetCategoryForm}
+                            className="text-xs underline text-[#B7A89A] cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input
+                          type="text"
+                          required
+                          placeholder="Category Name (e.g. Janmashtami Special)"
+                          value={catLabel}
+                          onChange={(e) => setCatLabel(e.target.value)}
+                          className="h-10 px-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 text-xs"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Short Pill Label (e.g. Janmashtami)"
+                          value={catShortLabel}
+                          onChange={(e) => setCatShortLabel(e.target.value)}
+                          className="h-10 px-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 text-xs"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Subtitle (e.g. Handcrafted Poshaks)"
+                          value={catSubtitle}
+                          onChange={(e) => setCatSubtitle(e.target.value)}
+                          className="h-10 px-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 text-xs"
+                        />
+                        <input
+                          type="number"
+                          min="1"
+                          placeholder="Sort Order (1, 2...)"
+                          value={catOrder}
+                          onChange={(e) => setCatOrder(e.target.value)}
+                          className="h-10 px-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 text-xs"
+                        />
+                      </div>
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <input
+                          type="text"
+                          placeholder="Cover Image URL (/api/media/... or /images/...)"
+                          value={catImage}
+                          onChange={(e) => setCatImage(e.target.value)}
+                          className="flex-1 h-10 px-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 text-xs"
+                        />
+                        <button
+                          type="submit"
+                          disabled={savingCat}
+                          className="px-5 h-10 rounded-full bg-[#E8DCC6] text-[#0C0709] font-mono font-bold text-xs uppercase cursor-pointer"
+                        >
+                          {savingCat
+                            ? "Saving..."
+                            : catEditingId
+                            ? "Save Category"
+                            : "Add Category"}
+                        </button>
+                      </div>
+                    </form>
+
+                    <div className="space-y-2">
+                      {categories.map((c) => (
+                        <div
+                          key={c.id}
+                          className="rounded-2xl bg-[#160C10] border border-[#B7A89A]/30 px-4 py-3 flex items-center justify-between gap-3"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <img
+                              src={c.image}
+                              alt={c.label}
+                              className="w-10 h-10 rounded-xl object-cover shrink-0 bg-[#0C0709]"
+                            />
+                            <div className="min-w-0">
+                              <p className="font-serif text-sm font-bold truncate">
+                                {c.label}{" "}
+                                <span className="font-mono text-[10px] text-[#B7A89A] font-normal">
+                                  ({c.id} • #{c.order})
+                                </span>
+                              </p>
+                              <p className="text-[11px] text-[#B7A89A] truncate">
+                                {c.shortLabel} • {c.subtitle}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => startEditCategory(c)}
+                              className="w-8 h-8 rounded-lg bg-[#0C0709] border border-[#B7A89A]/35 flex items-center justify-center cursor-pointer"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => deleteCategory(c.id)}
+                              className="w-8 h-8 rounded-lg bg-[#0C0709] border border-[#B7A89A]/35 text-amber-200 flex items-center justify-center cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {tab === "coupons" && (
                   <div className="space-y-5">
                     <form
@@ -1047,39 +1315,111 @@ export function AdminModal() {
                 )}
 
                 {tab === "settings" && (
-                  <form
-                    onSubmit={saveSettings}
-                    className="rounded-3xl bg-[#160C10] border border-[#B7A89A]/30 p-4 space-y-4"
-                  >
-                    <div>
-                      <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#B7A89A] mb-1">
-                        WhatsApp Order Number (with country code)
-                      </label>
-                      <input
-                        type="text"
-                        value={waNumber}
-                        onChange={(e) => setWaNumber(e.target.value)}
-                        className="w-full h-10 px-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 font-mono text-xs"
-                      />
+                  <div className="space-y-5">
+                    {/* Firebase Cloud Backend Panel */}
+                    <div className="rounded-3xl bg-[#160C10] border border-[#B7A89A]/35 p-4 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <Cloud className="w-4 h-4 text-[#F3C78A]" />
+                          <h3 className="font-serif text-base font-bold">
+                            Firebase Firestore Backend
+                          </h3>
+                        </div>
+                        <span
+                          className={`px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase ${
+                            firebaseStatus?.configured
+                              ? "bg-emerald-500/20 text-emerald-200 border border-emerald-400/30"
+                              : "bg-amber-500/20 text-amber-200 border border-amber-400/30"
+                          }`}
+                        >
+                          {firebaseStatus?.configured
+                            ? `Live • ${firebaseStatus.projectId || "Firebase"}`
+                            : "Local Fallback (Add Firebase Keys)"}
+                        </span>
+                      </div>
+
+                      {firebaseStatus && (
+                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
+                          {[
+                            ["Products", firebaseStatus.counts.products],
+                            ["Categories", firebaseStatus.counts.categories],
+                            ["Coupons", firebaseStatus.counts.coupons],
+                            ["Cloud Media", firebaseStatus.counts.mediaDocs],
+                            ["Subscribers", firebaseStatus.counts.subscribers],
+                          ].map(([lbl, val]) => (
+                            <div
+                              key={String(lbl)}
+                              className="rounded-2xl bg-[#0C0709] border border-[#B7A89A]/20 py-2 px-1"
+                            >
+                              <p className="font-mono text-base font-bold text-[#FAF3E7]">
+                                {val}
+                              </p>
+                              <p className="font-mono text-[9px] uppercase tracking-wider text-[#B7A89A]">
+                                {lbl}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <p className="text-[11px] text-[#B7A89A]">
+                          Uploads all 21 brand/product photos and mirrors products, categories, coupons &amp; settings into Firestore.
+                        </p>
+                        <button
+                          type="button"
+                          disabled={syncingFirebase || !firebaseStatus?.configured}
+                          onClick={syncAllToFirebase}
+                          className="px-4 h-9 rounded-full bg-[#E8DCC6] text-[#0C0709] font-mono font-bold text-[11px] uppercase flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                        >
+                          <RefreshCw
+                            className={`w-3.5 h-3.5 ${
+                              syncingFirebase ? "animate-spin" : ""
+                            }`}
+                          />
+                          <span>
+                            {syncingFirebase
+                              ? "Syncing Cloud..."
+                              : "Sync All Photos & Data"}
+                          </span>
+                        </button>
+                      </div>
                     </div>
-                    <div>
-                      <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#B7A89A] mb-1">
-                        Announcement Ticker Lines (one per line)
-                      </label>
-                      <textarea
-                        rows={4}
-                        value={announcementText}
-                        onChange={(e) => setAnnouncementText(e.target.value)}
-                        className="w-full p-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 text-xs"
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      className="px-6 h-10 rounded-full bg-[#E8DCC6] text-[#0C0709] font-mono font-bold text-xs uppercase cursor-pointer"
+
+                    <form
+                      onSubmit={saveSettings}
+                      className="rounded-3xl bg-[#160C10] border border-[#B7A89A]/30 p-4 space-y-4"
                     >
-                      Save Settings
-                    </button>
-                  </form>
+                      <div>
+                        <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#B7A89A] mb-1">
+                          WhatsApp Order Number (with country code)
+                        </label>
+                        <input
+                          type="text"
+                          value={waNumber}
+                          onChange={(e) => setWaNumber(e.target.value)}
+                          className="w-full h-10 px-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 font-mono text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#B7A89A] mb-1">
+                          Announcement Ticker Lines (one per line)
+                        </label>
+                        <textarea
+                          rows={4}
+                          value={announcementText}
+                          onChange={(e) => setAnnouncementText(e.target.value)}
+                          className="w-full p-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 text-xs"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        className="px-6 h-10 rounded-full bg-[#E8DCC6] text-[#0C0709] font-mono font-bold text-xs uppercase cursor-pointer"
+                      >
+                        Save Settings
+                      </button>
+                    </form>
+                  </div>
                 )}
               </div>
             )}

@@ -13,8 +13,9 @@ import {
   verifyAdminSessionToken,
   verifyAdminCredentials,
 } from "../src/lib/auth.ts";
-import { DEFAULT_STORE_DATA } from "../src/lib/seed.ts";
+import { DEFAULT_CATEGORIES, DEFAULT_STORE_DATA } from "../src/lib/seed.ts";
 import { toFirestoreValue, fromFirestoreValue } from "../src/lib/firebase-rest.ts";
+import { SEEDED_MEDIA_ASSETS, toFirebaseMediaUrl } from "../src/lib/media-catalog.ts";
 import type { Coupon, Product, CartItem } from "../src/lib/types.ts";
 
 // 1. Price & Discount Helpers
@@ -197,6 +198,28 @@ assert.equal(
 assert.equal(decodedStore.coupons[0].code, "BRAJ10");
 assert.equal(decodedStore.settings.whatsappNumber, "919286775371");
 
+// 6. Categories & Seeded Firebase Media Integrity (all 21 photos < 700 KB)
+assert.equal(DEFAULT_CATEGORIES.length, 7);
+assert.equal(DEFAULT_STORE_DATA.categories.length, 7);
+assert.equal(
+  toFirebaseMediaUrl("/images/logo.jpg"),
+  "/api/media/bp-brand-logo"
+);
+assert.equal(
+  toFirebaseMediaUrl("/images/products/haldi-kundan-front.jpg"),
+  "/api/media/bp-haldi-kundan-front"
+);
+assert.equal(SEEDED_MEDIA_ASSETS.length, 21);
+for (const asset of SEEDED_MEDIA_ASSETS) {
+  const fullPath = path.join(process.cwd(), "public", asset.relativeDiskPath);
+  assert.ok(fs.existsSync(fullPath), `Missing asset on disk: ${asset.relativeDiskPath}`);
+  const bytes = fs.statSync(fullPath).size;
+  assert.ok(
+    bytes < 700 * 1024,
+    `Asset exceeds Firestore 700 KB safe doc budget: ${asset.relativeDiskPath} (${bytes} bytes)`
+  );
+}
+
 console.log(
-  "All Braj Poshak store, WhatsApp, catalog seed, Firestore codec, and admin auth assertions passed!"
+  "All Braj Poshak store, WhatsApp, catalog seed, Firebase media assets, Firestore codec, and admin auth assertions passed!"
 );

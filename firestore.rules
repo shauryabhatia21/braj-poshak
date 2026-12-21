@@ -1,27 +1,99 @@
 rules_version = '2';
 
 // ===============================================================
-// Braj Poshak by Shaurya Bhatia — Firestore Security Rules
+// Assumed Data Model — Braj Poshak by Shaurya Bhatia
 // ===============================================================
 //
-// All reads and writes run server-side through authenticated
-// Next.js Route Handlers using the Firebase Service Account.
-// Direct browser/client SDK access is strictly denied by default.
+// Architecture note: All catalog, category, coupon, review, subscriber,
+// and media operations execute server-side through Next.js Route Handlers
+// authenticated via signed GCP Service Account OAuth2 JWTs.
+// Direct browser/client SDK access to Firestore is strictly default-deny.
 //
 // Collection: store
 // Document ID: catalog
 // Fields:
-//   - seedVersion: number (positive integer)
-//   - products: list<map> (<= 500 items)
-//   - coupons: list<map> (<= 200 items)
-//   - settings: map
+//   - seedVersion: number (required, positive integer)
+//   - categories: list<map> (required, <= 50 items)
+//   - products: list<map> (required, <= 500 items)
+//   - coupons: list<map> (required, <= 200 items)
+//   - settings: map (required)
+//
+// Collection: products
+// Document ID: {productId}
+// Fields:
+//   - id: string (required, immutable)
+//   - slug: string (required)
+//   - name: string (required, <= 180 chars)
+//   - category: string (required, <= 48 chars)
+//   - description: string (required)
+//   - price: number | null (required, >= 0 when present)
+//   - compareAtPrice: number | null (required, >= 0 when present)
+//   - images: list<string> (required, <= 20 items)
+//   - variants: list<string> (required, <= 30 items)
+//   - inStock: bool (required)
+//   - isBestSeller: bool (required)
+//   - isViral: bool (optional)
+//   - badge: string (optional)
+//   - specs: map (required)
+//   - reviews: list<map> (required)
+//   - createdAt: string (required, ISO date)
+//
+// Collection: categories
+// Document ID: {categoryId}
+// Fields:
+//   - id: string (required)
+//   - label: string (required, <= 80 chars)
+//   - shortLabel: string (required, <= 32 chars)
+//   - subtitle: string (required, <= 120 chars)
+//   - image: string (required, <= 512 chars)
+//   - order: number (required)
+//
+// Collection: coupons
+// Document ID: {couponId}
+// Fields:
+//   - id: string (required)
+//   - code: string (required, <= 32 chars)
+//   - discountType: string ('percent' or 'flat')
+//   - value: number (required, > 0)
+//   - minOrder: number (required, >= 0)
+//   - active: bool (required)
+//   - description: string (required)
+//
+// Collection: settings
+// Document ID: main
+// Fields:
+//   - brandName: string (required)
+//   - brandTagline: string (required)
+//   - ownerLine: string (required)
+//   - designerCredit: string (required)
+//   - whatsappNumber: string (required)
+//   - contactEmail: string (required)
+//   - announcements: list<string> (required)
+//   - brandImages: map (optional: logo, krishna, radha)
+//
+// Collection: reviews
+// Document ID: {reviewId}
+// Fields:
+//   - id: string (required)
+//   - productId: string (required)
+//   - productName: string (required)
+//   - author: string (required, 1..60 chars)
+//   - rating: number (required, 1..5)
+//   - comment: string (required, 1..500 chars)
+//   - createdAt: string (required)
 //
 // Collection: media
 // Document ID: {mediaId}
 // Fields:
-//   - mimeType: string (<= 64 chars)
-//   - dataBase64: string (<= 980000 chars)
-//   - createdAt: string (ISO-8601)
+//   - mimeType: string (required, <= 64 chars)
+//   - dataBase64: string (required, <= 980000 chars for 1 MiB doc safety)
+//   - createdAt: string (required, ISO-8601)
+//
+// Collection: subscribers
+// Document ID: {subscriberId}
+// Fields:
+//   - email: string (required, valid email)
+//   - subscribedAt: string (required, ISO-8601)
 //
 // ===============================================================
 
@@ -36,11 +108,75 @@ service cloud.firestore {
     }
 
     function isValidCatalogPayload(data) {
-      return hasOnlyAllowedFields(['seedVersion', 'products', 'coupons', 'settings']) &&
-        hasRequiredFields(['products', 'coupons', 'settings']) &&
+      return hasOnlyAllowedFields(['seedVersion', 'categories', 'products', 'coupons', 'settings']) &&
+        hasRequiredFields(['categories', 'products', 'coupons', 'settings']) &&
+        data.categories is list && data.categories.size() <= 50 &&
         data.products is list && data.products.size() <= 500 &&
         data.coupons is list && data.coupons.size() <= 200 &&
         data.settings is map;
+    }
+
+    function isValidCategoryPayload(data) {
+      return hasOnlyAllowedFields(['id', 'label', 'shortLabel', 'subtitle', 'image', 'order']) &&
+        hasRequiredFields(['id', 'label', 'shortLabel', 'subtitle', 'image', 'order']) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 64 &&
+        data.label is string && data.label.size() > 0 && data.label.size() <= 80 &&
+        data.shortLabel is string && data.shortLabel.size() <= 32 &&
+        data.subtitle is string && data.subtitle.size() <= 120 &&
+        data.image is string && data.image.size() <= 512 &&
+        data.order is number;
+    }
+
+    function isValidProductPayload(data) {
+      return hasOnlyAllowedFields([
+          'id', 'slug', 'name', 'category', 'description',
+          'price', 'compareAtPrice', 'images', 'variants',
+          'inStock', 'isBestSeller', 'isViral', 'badge',
+          'specs', 'reviews', 'createdAt'
+        ]) &&
+        hasRequiredFields([
+          'id', 'slug', 'name', 'category', 'description',
+          'price', 'compareAtPrice', 'images', 'variants',
+          'inStock', 'isBestSeller', 'specs', 'reviews', 'createdAt'
+        ]) &&
+        data.id is string && data.id.size() > 0 &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 180 &&
+        (data.price == null || (data.price is number && data.price >= 0)) &&
+        (data.compareAtPrice == null || (data.compareAtPrice is number && data.compareAtPrice >= 0)) &&
+        data.images is list && data.images.size() <= 20 &&
+        data.variants is list && data.variants.size() <= 30 &&
+        data.inStock is bool &&
+        data.isBestSeller is bool;
+    }
+
+    function isValidCouponPayload(data) {
+      return hasOnlyAllowedFields(['id', 'code', 'discountType', 'value', 'minOrder', 'active', 'description']) &&
+        hasRequiredFields(['id', 'code', 'discountType', 'value', 'minOrder', 'active', 'description']) &&
+        data.code is string && data.code.size() > 0 && data.code.size() <= 32 &&
+        (data.discountType == 'percent' || data.discountType == 'flat') &&
+        data.value is number && data.value > 0 &&
+        data.minOrder is number && data.minOrder >= 0 &&
+        data.active is bool;
+    }
+
+    function isValidSettingsPayload(data) {
+      return hasOnlyAllowedFields([
+          'brandName', 'brandTagline', 'ownerLine', 'designerCredit',
+          'whatsappNumber', 'contactEmail', 'announcements', 'brandImages'
+        ]) &&
+        hasRequiredFields([
+          'brandName', 'brandTagline', 'ownerLine', 'designerCredit',
+          'whatsappNumber', 'contactEmail', 'announcements'
+        ]) &&
+        data.announcements is list && data.announcements.size() <= 20;
+    }
+
+    function isValidReviewPayload(data) {
+      return hasOnlyAllowedFields(['id', 'productId', 'productName', 'author', 'rating', 'comment', 'createdAt']) &&
+        hasRequiredFields(['id', 'productId', 'author', 'rating', 'comment', 'createdAt']) &&
+        data.author is string && data.author.size() > 0 && data.author.size() <= 60 &&
+        data.comment is string && data.comment.size() > 0 && data.comment.size() <= 500 &&
+        data.rating is number && data.rating >= 1 && data.rating <= 5;
     }
 
     function isValidMediaPayload(data) {
@@ -51,9 +187,47 @@ service cloud.firestore {
         data.createdAt is string && data.createdAt.size() <= 64;
     }
 
+    function isValidSubscriberPayload(data) {
+      return hasOnlyAllowedFields(['email', 'subscribedAt']) &&
+        hasRequiredFields(['email', 'subscribedAt']) &&
+        data.email is string &&
+        data.email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$') &&
+        data.subscribedAt is string;
+    }
+
     match /store/{docId} {
       allow read: if false;
       allow create, update: if false && isValidCatalogPayload(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /categories/{categoryId} {
+      allow read: if false;
+      allow create, update: if false && isValidCategoryPayload(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /products/{productId} {
+      allow read: if false;
+      allow create, update: if false && isValidProductPayload(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /coupons/{couponId} {
+      allow read: if false;
+      allow create, update: if false && isValidCouponPayload(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /settings/{docId} {
+      allow read: if false;
+      allow create, update: if false && isValidSettingsPayload(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /reviews/{reviewId} {
+      allow read: if false;
+      allow create, update: if false && isValidReviewPayload(request.resource.data);
       allow delete: if false;
     }
 
@@ -64,7 +238,9 @@ service cloud.firestore {
     }
 
     match /subscribers/{subscriberId} {
-      allow read, write: if false;
+      allow read: if false;
+      allow create, update: if false && isValidSubscriberPayload(request.resource.data);
+      allow delete: if false;
     }
 
     match /{document=**} {

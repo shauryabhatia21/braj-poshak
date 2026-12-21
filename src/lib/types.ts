@@ -6,7 +6,17 @@ export type CategoryId =
   | "lights"
   | "simple"
   | "shringar"
-  | "seva";
+  | "seva"
+  | (string & {});
+
+export interface CategoryItem {
+  id: Exclude<CategoryId, "all">;
+  label: string;
+  shortLabel: string;
+  subtitle: string;
+  image: string;
+  order: number;
+}
 
 export interface Review {
   id: string;
@@ -54,6 +64,12 @@ export interface Coupon {
   description: string;
 }
 
+export interface BrandImages {
+  logo: string;
+  krishna: string;
+  radha: string;
+}
+
 export interface StoreSettings {
   brandName: string;
   brandTagline: string;
@@ -62,10 +78,12 @@ export interface StoreSettings {
   whatsappNumber: string;
   contactEmail: string;
   announcements: string[];
+  brandImages?: BrandImages;
 }
 
 export interface StoreData {
   seedVersion?: number;
+  categories: CategoryItem[];
   products: Product[];
   coupons: Coupon[];
   settings: StoreSettings;

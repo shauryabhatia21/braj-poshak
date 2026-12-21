@@ -7,6 +7,7 @@ export async function GET() {
   const store = await readStore();
   return NextResponse.json(
     {
+      categories: store.categories,
       products: store.products,
       settings: store.settings,
     },

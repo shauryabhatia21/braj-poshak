@@ -7,6 +7,7 @@ import { CategoryId } from "@/lib/types";
 
 export function Footer() {
   const {
+    categories,
     settings,
     setActiveCategory,
     setActivePolicy,
@@ -101,24 +102,21 @@ export function Footer() {
               COLLECTIONS
             </p>
             <ul className="space-y-2 text-[#E8DCC6]/85">
-              {(
-                [
-                  ["all", "All Poshaks"],
-                  ["midrange", "Mid Range Poshaks"],
-                  ["uppermid", "Upper Mid-Range"],
-                  ["premium", "Premium Silk"],
-                  ["lights", "LED Aarti Poshaks"],
-                  ["simple", "Nitya Seva Cotton"],
-                  ["shringar", "Mukut & Shringar"],
-                  ["seva", "Singhasan & Seva"],
-                ] as [CategoryId, string][]
-              ).map(([id, label]) => (
-                <li key={id}>
+              <li>
+                <button
+                  onClick={() => goCategory("all")}
+                  className="hover:text-white transition-colors cursor-pointer"
+                >
+                  All Poshaks
+                </button>
+              </li>
+              {categories.map((cat) => (
+                <li key={cat.id}>
                   <button
-                    onClick={() => goCategory(id)}
+                    onClick={() => goCategory(cat.id)}
                     className="hover:text-white transition-colors cursor-pointer"
                   >
-                    {label}
+                    {cat.label}
                   </button>
                 </li>
               ))}
@@ -191,7 +189,7 @@ export function Footer() {
               BRAJ POSHAK
             </p>
             <img
-              src="/images/logo.jpg"
+              src={settings.brandImages?.logo || "/images/logo.jpg"}
               alt="Braj Poshak logo"
               className="w-16 h-16 rounded-full border border-[#B7A89A]/50 mb-3 object-cover"
             />

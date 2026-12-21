@@ -409,7 +409,7 @@ export function ShowcaseSections() {
             <div>
               <div className="flex items-center gap-3 mb-4">
                 <img
-                  src="/images/logo.jpg"
+                  src={settings.brandImages?.logo || "/images/logo.jpg"}
                   alt="Braj Poshak"
                   className="w-12 h-12 rounded-full border border-[#B7A89A]/60 object-cover"
                 />

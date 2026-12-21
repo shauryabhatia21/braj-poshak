@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import { motion } from "framer-motion";
 import {
   Crown,
@@ -14,79 +14,58 @@ import {
 import { useStore } from "./StoreProvider";
 import { CategoryId } from "@/lib/types";
 
-const CATEGORIES: {
-  id: CategoryId;
-  title: string;
-  sub: string;
-  image: string;
-  icon: React.ComponentType<{ className?: string }>;
-}[] = [
-  {
-    id: "all",
-    title: "All Poshaks",
-    sub: "Complete Atelier",
-    image: "/images/products/kundan-shahi-poshak.jpg",
-    icon: LayoutGrid,
-  },
-  {
-    id: "midrange",
-    title: "Mid Range",
-    sub: "Pearl & Stone Work",
-    image: "/images/products/haldi-kundan-front.jpg",
-    icon: Flower2,
-  },
-  {
-    id: "uppermid",
-    title: "Upper Mid-Range",
-    sub: "Mor Pankh & Kundan",
-    image: "/images/products/morpankh-shahi-front.jpg",
-    icon: Crown,
-  },
-  {
-    id: "premium",
-    title: "Premium Silk",
-    sub: "Zari & Kundan",
-    image: "/images/products/basant-utsav-poshak.jpg",
-    icon: Crown,
-  },
-  {
-    id: "lights",
-    title: "LED Poshak",
-    sub: "Sandhya Aarti",
-    image: "/images/products/jyoti-mahatsav-led-poshak.jpg",
-    icon: Sparkles,
-  },
-  {
-    id: "simple",
-    title: "Nitya Seva",
-    sub: "Pure Mulmul",
-    image: "/images/products/nitya-seva-cotton-poshak.jpg",
-    icon: Sun,
-  },
-  {
-    id: "shringar",
-    title: "Mukut & Haar",
-    sub: "Royal Shringar",
-    image: "/images/products/morpankh-mukut-bansuri.jpg",
-    icon: Gem,
-  },
-  {
-    id: "seva",
-    title: "Singhasan",
-    sub: "Jhula & Velvet",
-    image: "/images/products/velvet-jhula-singhasan.jpg",
-    icon: LampDesk,
-  },
-];
+function iconForCategory(id: CategoryId) {
+  switch (id) {
+    case "all":
+      return LayoutGrid;
+    case "midrange":
+      return Flower2;
+    case "uppermid":
+    case "premium":
+      return Crown;
+    case "lights":
+      return Sparkles;
+    case "simple":
+      return Sun;
+    case "shringar":
+      return Gem;
+    case "seva":
+      return LampDesk;
+    default:
+      return Sparkles;
+  }
+}
 
 export function CategoryCarousel() {
   const {
+    categories,
     products,
     activeCategory,
     setActiveCategory,
     bestSellersOnly,
     setBestSellersOnly,
   } = useStore();
+
+  const cards = useMemo(
+    () => [
+      {
+        id: "all" as CategoryId,
+        title: "All Poshaks",
+        sub: "Complete Atelier",
+        image:
+          products[0]?.images[0] || "/images/products/kundan-shahi-poshak.jpg",
+        icon: LayoutGrid,
+      },
+      ...categories.map((cat) => ({
+        id: cat.id as CategoryId,
+        title: cat.label,
+        sub: cat.subtitle,
+        image: cat.image,
+        icon: iconForCategory(cat.id),
+      })),
+    ],
+    [categories, products]
+  );
 
   const handleSelect = (id: CategoryId) => {
     setBestSellersOnly(false);
@@ -134,7 +113,7 @@ export function CategoryCarousel() {
 
         {/* Photo-Rich Arched Collection Cards: Horizontal Swipe on Mobile, 4x2 Grid on Desktop */}
         <div className="flex lg:grid lg:grid-cols-4 gap-3 sm:gap-4 overflow-x-auto no-scrollbar pb-2 snap-x snap-mandatory">
-          {CATEGORIES.map((cat, idx) => {
+          {cards.map((cat, idx) => {
             const count =
               cat.id === "all"
                 ? products.length

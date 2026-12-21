@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { firestoreSetDoc, isFirebaseConfigured } from "@/lib/firebase-rest";
 import { readStore, writeStore } from "@/lib/store";
 
 export async function POST(
@@ -41,6 +42,14 @@ export async function POST(
 
     product.reviews.unshift(review);
     await writeStore(store);
+
+    if (isFirebaseConfigured()) {
+      await firestoreSetDoc("reviews", review.id, {
+        ...review,
+        productId: product.id,
+        productName: product.name,
+      });
+    }
 
     return NextResponse.json({ review, product });
   } catch {

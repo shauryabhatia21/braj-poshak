@@ -8,7 +8,10 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { DEFAULT_STORE_DATA } from "@/lib/seed";
+import {
+  DEFAULT_CATEGORIES,
+  DEFAULT_STORE_DATA,
+} from "@/lib/seed";
 import {
   buildWhatsAppCartOrderUrl,
   buildWhatsAppSingleOrderUrl,
@@ -18,6 +21,7 @@ import {
 import {
   CartItem,
   CategoryId,
+  CategoryItem,
   Coupon,
   Product,
   StoreSettings,
@@ -32,6 +36,7 @@ export type PolicyKey =
   | null;
 
 interface StoreContextValue {
+  categories: CategoryItem[];
   products: Product[];
   settings: StoreSettings;
   loading: boolean;
@@ -92,13 +97,18 @@ const COUPON_STORAGE_KEY = "bp_coupon_v1";
 
 export function StoreProvider({
   children,
+  initialCategories,
   initialProducts,
   initialSettings,
 }: {
   children: React.ReactNode;
+  initialCategories?: CategoryItem[];
   initialProducts?: Product[];
   initialSettings?: StoreSettings;
 }) {
+  const [categories, setCategories] = useState<CategoryItem[]>(
+    initialCategories ?? DEFAULT_CATEGORIES
+  );
   const [products, setProducts] = useState<Product[]>(
     initialProducts ?? DEFAULT_STORE_DATA.products
   );
@@ -139,9 +149,13 @@ export function StoreProvider({
       const res = await fetch("/api/store", { cache: "no-store" });
       if (res.ok) {
         const data = (await res.json()) as {
+          categories?: CategoryItem[];
           products?: Product[];
           settings?: StoreSettings;
         };
+        if (Array.isArray(data.categories) && data.categories.length > 0) {
+          setCategories(data.categories);
+        }
         if (Array.isArray(data.products)) {
           setProducts(data.products);
           setActiveProduct((prev) =>
@@ -395,6 +409,7 @@ export function StoreProvider({
   return (
     <StoreContext.Provider
       value={{
+        categories,
         products,
         settings,
         loading,

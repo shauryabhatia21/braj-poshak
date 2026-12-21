@@ -3,8 +3,10 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
+import { useStore } from "./StoreProvider";
 
 export function Preloader() {
+  const { settings } = useStore();
   const [visible, setVisible] = useState(true);
   const [progress, setProgress] = useState(0);
 
@@ -101,7 +103,7 @@ export function Preloader() {
               {/* Center Emblem */}
               <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-tr from-[#722F37] via-[#FAF3E7] to-[#B7A89A] shadow-[0_0_48px_rgba(232,220,198,0.28)]">
                 <img
-                  src="/images/logo.jpg"
+                  src={settings.brandImages?.logo || "/images/logo.jpg"}
                   alt="Braj Poshak"
                   className="w-full h-full rounded-full object-cover"
                 />

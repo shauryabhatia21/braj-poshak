@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { readStore, writeStore } from "@/lib/store";
+import { deleteNormalizedDoc, readStore, writeStore } from "@/lib/store";
 import { Coupon } from "@/lib/types";
 
 export async function GET() {
@@ -79,5 +79,6 @@ export async function DELETE(req: NextRequest) {
   const store = await readStore();
   store.coupons = store.coupons.filter((c) => c.id !== id);
   await writeStore(store);
+  if (id) await deleteNormalizedDoc("coupons", id);
   return NextResponse.json({ coupons: store.coupons });
 }

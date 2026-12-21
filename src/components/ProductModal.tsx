@@ -24,6 +24,7 @@ import { ShaderActionButton } from "./ShaderActionButton";
 
 export function ProductModal() {
   const {
+    categories,
     activeProduct,
     setActiveProduct,
     products,
@@ -141,11 +142,8 @@ export function ProductModal() {
           {/* Sticky Header */}
           <div className="sticky top-0 z-20 glass-burgundy px-4 py-3 flex items-center justify-between">
             <span className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#B7A89A]">
-              {activeProduct.category === "midrange"
-                ? "Mid Range"
-                : activeProduct.category === "uppermid"
-                ? "Upper Mid-Range"
-                : activeProduct.category}{" "}
+              {categories.find((c) => c.id === activeProduct.category)?.label ||
+                activeProduct.category}{" "}
               • {imgIdx + 1} OF {images.length}
             </span>
             <div className="flex items-center gap-2">

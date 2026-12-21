@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -10,6 +10,7 @@ import {
   Flower2,
   Gem,
   Heart,
+  LampDesk,
   LayoutGrid,
   Menu,
   Search,
@@ -23,24 +24,34 @@ import { CategoryId } from "@/lib/types";
 import { ShaderActionButton } from "./ShaderActionButton";
 import { createTopDockController } from "@/shaders/animated-top-dock/topDockController";
 
-const NAV_CATEGORIES: {
-  id: CategoryId;
-  shortLabel: string;
-  label: string;
-  tag: string;
-  icon: React.ComponentType<{ className?: string }>;
-}[] = [
-  { id: "all", shortLabel: "All", label: "All Poshaks", tag: "01", icon: LayoutGrid },
-  { id: "midrange", shortLabel: "Mid Range", label: "Mid Range", tag: "02", icon: Flower2 },
-  { id: "uppermid", shortLabel: "Upper Mid", label: "Upper Mid-Range", tag: "03", icon: Award },
-  { id: "premium", shortLabel: "Silk", label: "Premium Silk", tag: "04", icon: Crown },
-  { id: "lights", shortLabel: "LED Aarti", label: "LED Aarti", tag: "05", icon: Sparkles },
-  { id: "simple", shortLabel: "Nitya Seva", label: "Nitya Seva", tag: "06", icon: Sun },
-  { id: "shringar", shortLabel: "Shringar", label: "Mukut & Shringar", tag: "07", icon: Gem },
-];
+function iconForCategory(
+  id: CategoryId
+): React.ComponentType<{ className?: string }> {
+  switch (id) {
+    case "all":
+      return LayoutGrid;
+    case "midrange":
+      return Flower2;
+    case "uppermid":
+      return Award;
+    case "premium":
+      return Crown;
+    case "lights":
+      return Sparkles;
+    case "simple":
+      return Sun;
+    case "shringar":
+      return Gem;
+    case "seva":
+      return LampDesk;
+    default:
+      return Sparkles;
+  }
+}
 
 export function Navbar() {
   const {
+    categories,
     settings,
     cartCount,
     wishlistIds,
@@ -59,6 +70,28 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
   const dockRef = useRef<HTMLElement | null>(null);
+
+  const logoSrc = settings.brandImages?.logo || "/images/logo.jpg";
+
+  const navItems = useMemo(
+    () => [
+      {
+        id: "all" as CategoryId,
+        shortLabel: "All",
+        label: "All Poshaks",
+        tag: "01",
+        icon: LayoutGrid,
+      },
+      ...categories.map((cat, idx) => ({
+        id: cat.id as CategoryId,
+        shortLabel: cat.shortLabel || cat.label,
+        label: cat.label,
+        tag: String(idx + 2).padStart(2, "0"),
+        icon: iconForCategory(cat.id),
+      })),
+    ],
+    [categories]
+  );
 
   useEffect(() => {
     setMounted(true);
@@ -162,7 +195,7 @@ export function Navbar() {
               >
                 <div className="relative w-10 h-10 rounded-full p-[1.5px] bg-gradient-to-tr from-[#722F37] via-[#F3C78A] to-[#B7A89A] shadow-lg group-hover:scale-105 transition-transform">
                   <img
-                    src="/images/logo.jpg"
+                    src={logoSrc}
                     alt="Braj Poshak"
                     className="w-full h-full rounded-full object-cover"
                   />
@@ -186,7 +219,7 @@ export function Navbar() {
             >
               <div className="relative w-7 h-7 sm:w-8 sm:h-8 rounded-full p-[1.5px] bg-gradient-to-tr from-[#722F37] via-[#F3C78A] to-[#B7A89A] shadow-md shrink-0">
                 <img
-                  src="/images/logo.jpg"
+                  src={logoSrc}
                   alt="Braj Poshak logo"
                   className="w-full h-full rounded-full object-cover"
                 />
@@ -208,7 +241,7 @@ export function Navbar() {
               aria-label="Primary Braj Poshak Collections"
               className="hidden lg:flex items-center justify-center gap-1 px-1.5 py-1 rounded-full bg-[#0C0709]/55 border border-[#B7A89A]/18 shadow-[inset_0_1px_0_rgba(232,220,198,0.08)]"
             >
-              {NAV_CATEGORIES.slice(0, 6).map((item) => {
+              {navItems.slice(0, 6).map((item) => {
                 const isActive = !bestSellersOnly && activeCategory === item.id;
                 const Icon = item.icon;
                 return (
@@ -307,7 +340,7 @@ export function Navbar() {
                     <div className="flex items-center justify-between pb-5 border-b border-[#B7A89A]/20">
                       <div className="flex items-center gap-3">
                         <img
-                          src="/images/logo.jpg"
+                          src={logoSrc}
                           alt="Braj Poshak"
                           className="w-11 h-11 rounded-full border border-[#B7A89A]/50 object-cover"
                         />
@@ -334,7 +367,7 @@ export function Navbar() {
                       <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#B7A89A] px-2 pb-1">
                         Thakurji Collections
                       </p>
-                      {NAV_CATEGORIES.slice(0, 6).map((item) => {
+                      {navItems.map((item) => {
                         const isActive = !bestSellersOnly && activeCategory === item.id;
                         return (
                           <button
@@ -362,21 +395,6 @@ export function Navbar() {
                           </button>
                         );
                       })}
-
-                      <button
-                        onClick={() => handleNavClick("seva")}
-                        className="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl hover:bg-[#722F37]/25 text-[#E8DCC6] transition-colors cursor-pointer"
-                      >
-                        <span className="flex items-center gap-3">
-                          <span className="font-mono text-[11px] text-[#B7A89A]">
-                            08
-                          </span>
-                          <span className="text-base font-medium">
-                            Singhasan &amp; Seva
-                          </span>
-                        </span>
-                        <ArrowUpRight className="w-4 h-4 text-[#B7A89A]" />
-                      </button>
 
                       <button
                         onClick={() => {

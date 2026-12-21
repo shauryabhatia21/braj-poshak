@@ -1,9 +1,69 @@
-import type { StoreData } from "./types";
+import type { CategoryItem, StoreData } from "./types";
 
-export const CURRENT_SEED_VERSION = 2;
+export const CURRENT_SEED_VERSION = 3;
+
+export const DEFAULT_CATEGORIES: CategoryItem[] = [
+  {
+    id: "midrange",
+    label: "Mid Range",
+    shortLabel: "Mid Range",
+    subtitle: "Pearl & Stone Work",
+    image: "/images/products/haldi-kundan-front.jpg",
+    order: 1,
+  },
+  {
+    id: "uppermid",
+    label: "Upper Mid-Range",
+    shortLabel: "Upper Mid",
+    subtitle: "Mor Pankh & Kundan",
+    image: "/images/products/morpankh-shahi-front.jpg",
+    order: 2,
+  },
+  {
+    id: "premium",
+    label: "Premium Silk",
+    shortLabel: "Silk",
+    subtitle: "Zari & Kundan",
+    image: "/images/products/basant-utsav-poshak.jpg",
+    order: 3,
+  },
+  {
+    id: "lights",
+    label: "LED Poshak",
+    shortLabel: "LED Aarti",
+    subtitle: "Sandhya Aarti",
+    image: "/images/products/jyoti-mahatsav-led-poshak.jpg",
+    order: 4,
+  },
+  {
+    id: "simple",
+    label: "Nitya Seva",
+    shortLabel: "Nitya Seva",
+    subtitle: "Pure Mulmul",
+    image: "/images/products/nitya-seva-cotton-poshak.jpg",
+    order: 5,
+  },
+  {
+    id: "shringar",
+    label: "Mukut & Haar",
+    shortLabel: "Shringar",
+    subtitle: "Royal Shringar",
+    image: "/images/products/morpankh-mukut-bansuri.jpg",
+    order: 6,
+  },
+  {
+    id: "seva",
+    label: "Singhasan",
+    shortLabel: "Singhasan",
+    subtitle: "Jhula & Velvet",
+    image: "/images/products/velvet-jhula-singhasan.jpg",
+    order: 7,
+  },
+];
 
 export const DEFAULT_STORE_DATA: StoreData = {
   seedVersion: CURRENT_SEED_VERSION,
+  categories: DEFAULT_CATEGORIES,
   settings: {
     brandName: "Braj Poshak",
     brandTagline: "Divine Luxury Attire for Thakurji",
@@ -11,6 +71,11 @@ export const DEFAULT_STORE_DATA: StoreData = {
     designerCredit: "Website designed and created by Shaurya Bhatia",
     whatsappNumber: "919286775371",
     contactEmail: "shauryabhatia177@gmail.com",
+    brandImages: {
+      logo: "/images/logo.jpg",
+      krishna: "/images/krishna.jpg",
+      radha: "/images/radha.jpg",
+    },
     announcements: [
       "Jai Shri Krishna ✦ Welcome to Braj Poshak by Shaurya Bhatia",
       "Use code BRAJ10 for 10% blessing off on your Thakurji Poshak order",
