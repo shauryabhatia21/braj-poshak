@@ -198,7 +198,7 @@ export function HeroSection() {
             >
               <span className="w-2 h-2 rounded-full bg-[#F3C78A] animate-pulse shadow-[0_0_8px_#F3C78A]" />
               <span>
-                Handcrafted in <span className="text-[#F3C78A]">Braj</span> • By Shaurya Bhatia
+                Sacred Seva Atelier • <span className="text-[#F3C78A]">Braj Poshak</span> by Shaurya Bhatia
               </span>
             </motion.div>
 
@@ -236,46 +236,6 @@ export function HeroSection() {
                 .
               </p>
             </motion.div>
-
-            {/* Adorable Miniature Look Selector Strip */}
-            <div className="pt-1 space-y-2.5">
-              <div className="flex items-center justify-center lg:justify-start gap-2 font-sans text-[10px] font-semibold uppercase tracking-[0.2em] text-[#B7A89A]">
-                <Sparkles className="w-3.5 h-3.5 text-[#F3C78A]" />
-                <span>
-                  Tap or Swipe{" "}
-                  <span className="text-[#E8DCC6]">Poshak Look</span>
-                </span>
-              </div>
-
-              <div className="flex items-center justify-start sm:justify-center lg:justify-start gap-2 overflow-x-auto no-scrollbar py-1 px-0.5">
-                {spotlightLooks.map((look, idx) => {
-                  const active = idx === lookIndex % spotlightLooks.length;
-                  return (
-                    <button
-                      key={look.slug}
-                      type="button"
-                      onMouseEnter={() => setPaused(true)}
-                      onMouseLeave={() => setPaused(false)}
-                      onClick={() => setLookIndex(idx)}
-                      className={`relative shrink-0 flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-full border transition-all cursor-pointer ${
-                        active
-                          ? "bg-gradient-to-r from-[#FFF8EC] via-[#F3C78A] to-[#E2C290] text-[#0C0709] border-[#F3C78A] shadow-[0_8px_24px_rgba(243,199,138,0.3)]"
-                          : "glass-obsidian text-[#E8DCC6] border-[#B7A89A]/25 hover:border-[#F3C78A]/50"
-                      }`}
-                    >
-                      <img
-                        src={look.product.images[0] || settings.brandImages?.logo || "/images/logo.jpg"}
-                        alt={look.tag}
-                        className="w-7 h-7 rounded-full object-cover border border-[#722F37]/40"
-                      />
-                      <span className="font-sans text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">
-                        {look.tag}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
 
             {/* Dual Signature WebGL ShaderActionButton CTAs (Side-by-Side on Mobile & Desktop) */}
             <div className="pt-1 grid grid-cols-2 sm:inline-flex items-center justify-center lg:justify-start gap-2 sm:gap-3 w-full sm:w-auto">
@@ -323,6 +283,19 @@ export function HeroSection() {
                 <MessageCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F3C78A] shrink-0" />
                 <span>WhatsApp Order</span>
               </ShaderActionButton>
+            </div>
+
+            {/* Subtle Front-Page Creator Signature */}
+            <div className="pt-1 flex items-center justify-center lg:justify-start">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#160C10]/85 border border-[#F3C78A]/28 text-[11px] font-sans text-[#B7A89A] shadow-sm">
+                <Sparkles className="w-3 h-3 text-[#F3C78A] shrink-0" />
+                <span>
+                  Designed &amp; created by{" "}
+                  <span className="font-serif italic font-bold text-[#F3C78A] text-[13px] ml-0.5">
+                    Shaurya Bhatia
+                  </span>
+                </span>
+              </div>
             </div>
           </div>
 

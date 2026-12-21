@@ -772,11 +772,10 @@ export function AdminModal() {
                     <button
                       key={id}
                       onClick={() => setTab(id)}
-                      className={`shrink-0 px-4 py-2 rounded-full font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer ${
-                        tab === id
+                      className={`shrink-0 px-4 py-2 rounded-full font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer ${tab === id
                           ? "bg-[#E8DCC6] text-[#0C0709]"
                           : "bg-[#160C10] text-[#E8DCC6]/85 border border-[#B7A89A]/30"
-                      }`}
+                        }`}
                     >
                       <Icon className="w-3.5 h-3.5" />
                       <span>{label}</span>
@@ -875,8 +874,6 @@ export function AdminModal() {
                             }
                             className="h-10 px-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 text-xs text-[#E8DCC6]"
                           >
-                            <option value="midrange">Mid Range Poshak</option>
-                            <option value="uppermid">Upper Mid-Range Poshak</option>
                             {categories.map((cat) => (
                               <option key={cat.id} value={cat.id}>
                                 {cat.label}
@@ -1029,8 +1026,8 @@ export function AdminModal() {
                             {savingProduct
                               ? "Saving..."
                               : editing
-                              ? "Save Changes"
-                              : "Publish Product"}
+                                ? "Save Changes"
+                                : "Publish Product"}
                           </button>
                         </div>
                       </form>
@@ -1203,6 +1200,126 @@ export function AdminModal() {
                   </div>
                 )}
 
+                {tab === "categories" && (
+                  <div className="space-y-5">
+                    <form
+                      onSubmit={saveCategory}
+                      className="rounded-3xl bg-[#160C10] border border-[#B7A89A]/30 p-4 space-y-3"
+                    >
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-serif text-lg font-bold">
+                          {catEditingId ? "Edit Category" : "Add Store Category"}
+                        </h3>
+                        {catEditingId && (
+                          <button
+                            type="button"
+                            onClick={resetCategoryForm}
+                            className="text-xs underline text-[#B7A89A] cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input
+                          type="text"
+                          required
+                          placeholder="Category Name (e.g. Janmashtami Special)"
+                          value={catLabel}
+                          onChange={(e) => setCatLabel(e.target.value)}
+                          className="h-10 px-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 text-xs"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Short Pill Label (e.g. Janmashtami)"
+                          value={catShortLabel}
+                          onChange={(e) => setCatShortLabel(e.target.value)}
+                          className="h-10 px-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 text-xs"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Subtitle (e.g. Handcrafted Poshaks)"
+                          value={catSubtitle}
+                          onChange={(e) => setCatSubtitle(e.target.value)}
+                          className="h-10 px-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 text-xs"
+                        />
+                        <input
+                          type="number"
+                          min="1"
+                          placeholder="Sort Order (1, 2...)"
+                          value={catOrder}
+                          onChange={(e) => setCatOrder(e.target.value)}
+                          className="h-10 px-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 text-xs"
+                        />
+                      </div>
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <input
+                          type="text"
+                          placeholder="Cover Image URL (/api/media/... or /images/...)"
+                          value={catImage}
+                          onChange={(e) => setCatImage(e.target.value)}
+                          className="flex-1 h-10 px-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 text-xs"
+                        />
+                        <button
+                          type="submit"
+                          disabled={savingCat}
+                          className="px-5 h-10 rounded-full bg-[#E8DCC6] text-[#0C0709] font-mono font-bold text-xs uppercase cursor-pointer"
+                        >
+                          {savingCat
+                            ? "Saving..."
+                            : catEditingId
+                              ? "Save Category"
+                              : "Add Category"}
+                        </button>
+                      </div>
+                    </form>
+
+                    <div className="space-y-2">
+                      {categories.map((c) => (
+                        <div
+                          key={c.id}
+                          className="rounded-2xl bg-[#160C10] border border-[#B7A89A]/30 px-4 py-3 flex items-center justify-between gap-3"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <img
+                              src={c.image}
+                              alt={c.label}
+                              className="w-10 h-10 rounded-xl object-cover shrink-0 bg-[#0C0709]"
+                            />
+                            <div className="min-w-0">
+                              <p className="font-serif text-sm font-bold truncate">
+                                {c.label}{" "}
+                                <span className="font-mono text-[10px] text-[#B7A89A] font-normal">
+                                  ({c.id} • #{c.order})
+                                </span>
+                              </p>
+                              <p className="text-[11px] text-[#B7A89A] truncate">
+                                {c.shortLabel} • {c.subtitle}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => startEditCategory(c)}
+                              className="w-8 h-8 rounded-lg bg-[#0C0709] border border-[#B7A89A]/35 flex items-center justify-center cursor-pointer"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => deleteCategory(c.id)}
+                              className="w-8 h-8 rounded-lg bg-[#0C0709] border border-[#B7A89A]/35 text-amber-200 flex items-center justify-center cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {tab === "coupons" && (
                   <div className="space-y-5">
                     <form
@@ -1293,11 +1410,10 @@ export function AdminModal() {
                           <div className="flex items-center gap-2">
                             <button
                               onClick={() => toggleCoupon(c)}
-                              className={`px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase cursor-pointer ${
-                                c.active
+                              className={`px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase cursor-pointer ${c.active
                                   ? "bg-emerald-500/20 text-emerald-200 border border-emerald-400/30"
                                   : "bg-white/10 text-white/60"
-                              }`}
+                                }`}
                             >
                               {c.active ? "Active" : "Paused"}
                             </button>
@@ -1486,22 +1602,20 @@ function QuickProductRow({
               onPriceSave();
             }
           }}
-          className={`w-24 h-9 px-2.5 rounded-lg bg-[#0C0709] border font-mono text-xs ${
-            isDirty
+          className={`w-24 h-9 px-2.5 rounded-lg bg-[#0C0709] border font-mono text-xs ${isDirty
               ? "border-[#E8DCC6] ring-1 ring-[#E8DCC6]/60 text-[#E8DCC6]"
               : "border-[#B7A89A]/35 text-[#E8DCC6]"
-          }`}
+            }`}
         />
         <button
           type="button"
           disabled={saving}
           onClick={onPriceSave}
           title="Save price to live website"
-          className={`h-9 px-3 rounded-lg font-mono text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-colors disabled:opacity-50 ${
-            isDirty
+          className={`h-9 px-3 rounded-lg font-mono text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-colors disabled:opacity-50 ${isDirty
               ? "bg-[#E8DCC6] text-[#0C0709] shadow-sm"
               : "glass-latte text-[#E8DCC6]"
-          }`}
+            }`}
         >
           <Check className="w-3 h-3" />
           <span>{saving ? "..." : "Save"}</span>
@@ -1509,11 +1623,10 @@ function QuickProductRow({
 
         <button
           onClick={onToggleStock}
-          className={`h-9 px-2.5 rounded-lg font-mono text-[10px] font-bold uppercase cursor-pointer ${
-            product.inStock
+          className={`h-9 px-2.5 rounded-lg font-mono text-[10px] font-bold uppercase cursor-pointer ${product.inStock
               ? "bg-emerald-500/20 text-emerald-200"
               : "bg-red-500/20 text-red-200"
-          }`}
+            }`}
         >
           {product.inStock ? "Stock" : "Out"}
         </button>

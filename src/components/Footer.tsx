@@ -188,11 +188,24 @@ export function Footer() {
             <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#B7A89A] mb-3">
               BRAJ POSHAK
             </p>
-            <img
-              src={settings.brandImages?.logo || "/images/logo.jpg"}
-              alt="Braj Poshak logo"
-              className="w-16 h-16 rounded-full border border-[#B7A89A]/50 mb-3 object-cover"
-            />
+            <div className="flex items-center gap-3 mb-2.5">
+              <div className="w-14 h-14 rounded-full p-[2px] bg-gradient-to-tr from-[#722F37] via-[#F3C78A] to-[#B7A89A] shrink-0 shadow-lg">
+                <img
+                  src={settings.brandImages?.logo || "/images/logo.jpg"}
+                  alt="Braj Poshak logo"
+                  className="w-full h-full rounded-full object-cover"
+                />
+              </div>
+              <div className="leading-tight">
+                <p className="font-display text-lg font-bold tracking-tight">
+                  <span className="text-[#FFF8EC]">Braj </span>
+                  <span className="italic text-[#F3C78A]">Poshak</span>
+                </p>
+                <p className="font-sans text-[9px] font-semibold uppercase tracking-[0.16em] text-[#B7A89A]">
+                  {settings.ownerLine}
+                </p>
+              </div>
+            </div>
             <p className="text-[11px] text-[#B7A89A]">
               {settings.brandTagline} • Muzaffarnagar &amp; Noida, UP
             </p>
@@ -229,8 +242,8 @@ export function Footer() {
           </form>
         </div>
 
-        {/* Bottom Copyright & Designer Credit + Stealth 5-Tap Admin Trigger */}
-        <div className="pt-4 border-t border-[#B7A89A]/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+        {/* Bottom Copyright & Refined Designer Credit + Stealth 5-Tap Admin Trigger */}
+        <div className="pt-5 border-t border-[#B7A89A]/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
           <button
             type="button"
             onClick={handleSecretTap}
@@ -239,11 +252,21 @@ export function Footer() {
             © 2026 {settings.brandName} {settings.ownerLine} • All Rights Reserved
           </button>
 
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-latte backdrop-blur-xl">
-            <Sparkles className="w-3.5 h-3.5 text-[#E8DCC6] shrink-0" />
-            <span className="text-[11px] sm:text-xs font-semibold text-[#E8DCC6]">
-              {settings.designerCredit}
+          <div
+            aria-label={settings.designerCredit}
+            className="inline-flex items-center gap-3 px-4 py-2.5 rounded-2xl glass-gold-rim bg-gradient-to-r from-[#160C10] via-[#722F37]/40 to-[#0C0709] shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
+          >
+            <span className="w-7 h-7 rounded-full bg-[#F3C78A]/15 border border-[#F3C78A]/45 flex items-center justify-center text-[#F3C78A] shrink-0">
+              <Sparkles className="w-3.5 h-3.5 animate-cute-heartbeat" />
             </span>
+            <div className="text-left leading-tight">
+              <p className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-[#F3C78A]/90">
+                Designed &amp; Created By
+              </p>
+              <p className="font-serif italic text-lg sm:text-xl font-bold text-[#FFF8EC] leading-none mt-0.5">
+                Shaurya Bhatia
+              </p>
+            </div>
           </div>
         </div>
       </div>

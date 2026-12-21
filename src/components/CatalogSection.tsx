@@ -50,12 +50,27 @@ const CATEGORY_LABELS: Record<Exclude<CategoryId, "all">, string> = {
 
 export function CatalogSection() {
   const {
+    categories,
     products,
     activeCategory,
     setActiveCategory,
     bestSellersOnly,
     setBestSellersOnly,
   } = useStore();
+
+  const categoryTabs = useMemo(
+    () => [
+      { id: "all" as CategoryId, label: "All" },
+      ...categories.map((c) => ({ id: c.id as CategoryId, label: c.label })),
+    ],
+    [categories]
+  );
+
+  const categoryLabelMap = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const c of categories) m.set(c.id, c.label);
+    return m;
+  }, [categories]);
 
   const [showFilters, setShowFilters] = useState(false);
   const [availability, setAvailability] = useState<AvailabilityFilter>("all");
@@ -182,7 +197,7 @@ export function CatalogSection() {
 
         {/* Category Filter Tabs */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-4">
-          {CATEGORY_TABS.map((tab) => {
+          {categoryTabs.map((tab) => {
             const active = !bestSellersOnly && activeCategory === tab.id;
             return (
               <button
@@ -317,7 +332,16 @@ export function CatalogSection() {
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-5">
             {filteredProducts.map((product, idx) => (
-              <ProductCard key={product.id} product={product} index={idx} />
+              <ProductCard
+                key={product.id}
+                product={product}
+                index={idx}
+                categoryLabel={
+                  categoryLabelMap.get(product.category) ||
+                  CATEGORY_LABELS[product.category] ||
+                  product.category
+                }
+              />
             ))}
           </div>
         )}
@@ -326,7 +350,15 @@ export function CatalogSection() {
   );
 }
 
-function ProductCard({ product, index }: { product: Product; index: number }) {
+function ProductCard({
+  product,
+  index,
+  categoryLabel,
+}: {
+  product: Product;
+  index: number;
+  categoryLabel: string;
+}) {
   const {
     setActiveProduct,
     addToCart,
@@ -451,7 +483,7 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
       <div className="p-2.5 sm:p-4 flex-1 flex flex-col justify-between gap-2.5">
         <div>
           <div className="flex items-center justify-between gap-1 font-mono text-[10px] uppercase tracking-wider text-[#B7A89A]">
-            <span>{CATEGORY_LABELS[product.category] ?? product.category}</span>
+            <span>{categoryLabel}</span>
             {avgRating && (
               <span className="flex items-center gap-0.5 text-[#E8DCC6]">
                 <Star className="w-3 h-3 fill-[#E8DCC6]" />

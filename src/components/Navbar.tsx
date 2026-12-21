@@ -193,7 +193,7 @@ export function Navbar() {
                 href="#top"
                 className="hidden lg:flex items-center gap-2.5 pl-1 pr-2 group shrink-0"
               >
-                <div className="relative w-10 h-10 rounded-full p-[1.5px] bg-gradient-to-tr from-[#722F37] via-[#F3C78A] to-[#B7A89A] shadow-lg group-hover:scale-105 transition-transform">
+                <div className="relative w-10 h-10 rounded-full p-[2px] bg-gradient-to-tr from-[#722F37] via-[#F3C78A] to-[#B7A89A] shadow-lg group-hover:scale-105 transition-transform">
                   <img
                     src={logoSrc}
                     alt="Braj Poshak"
@@ -205,8 +205,9 @@ export function Navbar() {
                     <span className="text-[#FFF8EC]">Braj </span>
                     <span className="italic text-[#F3C78A]">Poshak</span>
                   </span>
-                  <span className="font-sans text-[8.5px] font-semibold tracking-[0.22em] uppercase text-[#B7A89A] mt-0.5">
+                  <span className="font-sans text-[8.5px] font-semibold tracking-[0.2em] uppercase text-[#B7A89A] mt-0.5">
                     {settings.ownerLine}
+                    <span className="hidden xl:inline text-[#F3C78A]/85"> • Sacred Atelier</span>
                   </span>
                 </div>
               </a>
@@ -435,9 +436,14 @@ export function Navbar() {
                       <span>Custom Poshak on WhatsApp</span>
                       <ArrowUpRight className="w-4 h-4 shrink-0" />
                     </ShaderActionButton>
-                    <p className="text-center font-mono text-[10px] tracking-wider uppercase text-[#B7A89A]">
-                      {settings.designerCredit}
-                    </p>
+                    <div className="rounded-2xl bg-[#0C0709]/80 border border-[#F3C78A]/25 px-3 py-2 text-center">
+                      <p className="font-sans text-[9px] font-bold tracking-[0.2em] uppercase text-[#F3C78A]/85">
+                        Designed &amp; Created By
+                      </p>
+                      <p className="font-serif italic text-base font-bold text-[#FAF3E7] leading-tight mt-0.5">
+                        Shaurya Bhatia
+                      </p>
+                    </div>
                   </div>
                 </motion.aside>
               </motion.div>

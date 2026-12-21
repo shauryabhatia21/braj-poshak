@@ -174,6 +174,10 @@ export function ManifestoSection() {
                   </motion.p>
                 ))}
               </div>
+
+              <p className="mt-5 pt-4 border-t border-[#722F37]/15 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#722F37]/80">
+                ✦ Braj Poshak • Sacred Seva Tradition ✦
+              </p>
             </motion.div>
           </div>
 

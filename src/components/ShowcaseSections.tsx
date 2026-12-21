@@ -407,17 +407,19 @@ export function ShowcaseSections() {
           {/* Brand Story Card */}
           <div className="lg:col-span-6 glass-burgundy rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-2xl">
             <div>
-              <div className="flex items-center gap-3 mb-4">
-                <img
-                  src={settings.brandImages?.logo || "/images/logo.jpg"}
-                  alt="Braj Poshak"
-                  className="w-12 h-12 rounded-full border border-[#B7A89A]/60 object-cover"
-                />
+              <div className="flex items-center gap-3.5 mb-4">
+                <div className="w-14 h-14 rounded-full p-[2px] bg-gradient-to-tr from-[#722F37] via-[#F3C78A] to-[#B7A89A] shadow-lg shrink-0">
+                  <img
+                    src={settings.brandImages?.logo || "/images/logo.jpg"}
+                    alt="Braj Poshak"
+                    className="w-full h-full rounded-full object-cover"
+                  />
+                </div>
                 <div>
-                  <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#B7A89A]">
-                    ABOUT THE STUDIO
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#F3C78A]/85">
+                    ATELIER HERITAGE • FOUNDED BY SHAURYA BHATIA
                   </p>
-                  <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight">
+                  <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
                     <span className="text-[#FFF8EC]">Braj </span>
                     <span className="italic text-[#F3C78A]">Poshak </span>
                     <span className="text-sm sm:text-base font-sans font-medium text-[#B7A89A]">
