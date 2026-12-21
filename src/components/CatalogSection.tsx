@@ -520,26 +520,26 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
           </div>
         </div>
 
-        {/* Thumb-Friendly Dual Bottom CTAs */}
-        <div className="grid grid-cols-2 gap-1.5 pt-1">
+        {/* Thumb-Friendly Single-Line Dual Bottom CTAs */}
+        <div className="grid grid-cols-[1fr_1.32fr] sm:grid-cols-2 gap-1.5 pt-1">
           <motion.button
             whileTap={{ scale: 0.92 }}
             disabled={!product.inStock}
             onClick={handleCardAdd}
-            className={`btn-cute-shine h-10 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 disabled:opacity-40 transition-all cursor-pointer ${
+            className={`btn-cute-shine h-9 sm:h-10 px-1.5 sm:px-3 rounded-xl text-[10px] sm:text-[11px] font-bold whitespace-nowrap flex items-center justify-center gap-1 disabled:opacity-40 transition-all cursor-pointer ${
               justAdded
-                ? "bg-[#722F37] text-[#FAF3E7] border border-[#E8DCC6]/50"
-                : "glass-latte text-[#E8DCC6]"
+                ? "bg-[#722F37] text-[#FAF3E7] border border-[#F3C78A]/60"
+                : "glass-latte hover:border-[#F3C78A]/45 text-[#FAF3E7]"
             }`}
           >
             {justAdded ? (
               <>
-                <Check className="w-3.5 h-3.5" />
+                <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-[#F3C78A]" />
                 <span>Added!</span>
               </>
             ) : (
               <>
-                <ShoppingBag className="w-3.5 h-3.5" />
+                <ShoppingBag className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-[#F3C78A]" />
                 <span>Cart</span>
               </>
             )}
@@ -549,9 +549,9 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
             whileTap={{ scale: 0.94 }}
             disabled={!product.inStock}
             onClick={() => buySingleOnWhatsApp(product, selectedVariant, 1)}
-            className="btn-cute-shine h-10 rounded-xl bg-gradient-to-r from-[#FAF3E7] via-[#E8DCC6] to-[#D6C5A9] text-[#0C0709] text-[11px] font-extrabold flex items-center justify-center gap-1.5 disabled:opacity-40 shadow transition-all cursor-pointer"
+            className="btn-cute-shine h-9 sm:h-10 px-2 sm:px-3 rounded-xl bg-gradient-to-r from-[#FFF8EC] via-[#F3C78A] to-[#DFA663] border border-[#FFF8EC]/60 text-[#0C0709] text-[10px] sm:text-[11px] font-extrabold tracking-tight whitespace-nowrap flex items-center justify-center gap-1 disabled:opacity-40 shadow-[0_6px_18px_rgba(243,199,138,0.28)] transition-all cursor-pointer"
           >
-            <MessageCircle className="w-3.5 h-3.5" />
+            <MessageCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
             <span>Buy Now</span>
           </motion.button>
         </div>
