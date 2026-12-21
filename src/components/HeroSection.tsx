@@ -167,13 +167,19 @@ export function HeroSection() {
               transition={{ duration: 0.42, delay: 0.06 }}
               className="space-y-3"
             >
-              <h1 className="font-display font-bold text-[clamp(2.55rem,10vw,5rem)] leading-[0.95] tracking-tight text-[#FAF3E7]">
-                Divine Attire for{" "}
-                <span className="italic bg-gradient-to-r from-[#FAF3E7] via-[#E8DCC6] to-[#B7A89A] bg-clip-text text-transparent">
-                  Beloved Thakurji.
-                </span>
+              <h1 className="font-royal font-extrabold text-[clamp(2.55rem,9.8vw,5.1rem)] leading-[0.98] tracking-[0.04em] uppercase bg-gradient-to-r from-[#FFF7EA] via-[#E8DCC6] to-[#B7A89A] bg-clip-text text-transparent drop-shadow-[0_6px_28px_rgba(0,0,0,0.6)]">
+                {settings.brandName}
               </h1>
-              <p className="text-[13px] sm:text-base text-[#B7A89A] max-w-lg mx-auto lg:mx-0 leading-relaxed">
+
+              <div className="flex items-center justify-center lg:justify-start gap-3">
+                <span className="h-[1px] w-7 sm:w-10 bg-gradient-to-r from-transparent to-[#E8DCC6]/65 lg:hidden" />
+                <p className="font-display italic font-semibold text-xl sm:text-3xl text-[#FAF3E7] tracking-wide">
+                  {settings.brandTagline || "Divine Luxury Attire for Thakurji"}
+                </p>
+                <span className="h-[1px] w-7 sm:w-12 bg-gradient-to-r from-[#E8DCC6]/65 to-transparent" />
+              </div>
+
+              <p className="text-[13px] sm:text-[15px] text-[#B7A89A] max-w-lg mx-auto lg:mx-0 leading-relaxed font-sans">
                 Heirloom Katan silk, luminous LED aarti poshaks, and feather-soft mulmul woven with devotion for Laddu Gopal &amp; Yugal Sarkar.
               </p>
             </motion.div>
