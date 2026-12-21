@@ -18,14 +18,51 @@ const CATEGORIES: {
   id: CategoryId;
   title: string;
   sub: string;
+  image: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { id: "all", title: "All Poshaks", sub: "Full Studio", icon: LayoutGrid },
-  { id: "premium", title: "Premium Silk", sub: "Zari & Kundan", icon: Crown },
-  { id: "lights", title: "LED Poshak", sub: "Aarti Glow", icon: Sparkles },
-  { id: "simple", title: "Nitya Seva", sub: "Daily Cotton", icon: Sun },
-  { id: "shringar", title: "Mukut & Haar", sub: "Shringar Sets", icon: Gem },
-  { id: "seva", title: "Singhasan", sub: "Jhula & Seva", icon: LampDesk },
+  {
+    id: "all",
+    title: "All Poshaks",
+    sub: "Complete Atelier",
+    image: "/images/products/kundan-shahi-poshak.jpg",
+    icon: LayoutGrid,
+  },
+  {
+    id: "premium",
+    title: "Premium Silk",
+    sub: "Zari & Kundan",
+    image: "/images/products/basant-utsav-poshak.jpg",
+    icon: Crown,
+  },
+  {
+    id: "lights",
+    title: "LED Poshak",
+    sub: "Sandhya Aarti",
+    image: "/images/products/jyoti-mahatsav-led-poshak.jpg",
+    icon: Sparkles,
+  },
+  {
+    id: "simple",
+    title: "Nitya Seva",
+    sub: "Pure Mulmul",
+    image: "/images/products/nitya-seva-cotton-poshak.jpg",
+    icon: Sun,
+  },
+  {
+    id: "shringar",
+    title: "Mukut & Haar",
+    sub: "Royal Shringar",
+    image: "/images/products/morpankh-mukut-bansuri.jpg",
+    icon: Gem,
+  },
+  {
+    id: "seva",
+    title: "Singhasan",
+    sub: "Jhula & Velvet",
+    image: "/images/products/velvet-jhula-singhasan.jpg",
+    icon: LampDesk,
+  },
 ];
 
 export function CategoryCarousel() {
@@ -44,15 +81,20 @@ export function CategoryCarousel() {
   };
 
   return (
-    <section className="w-full overflow-hidden bg-[#12090C] py-12 sm:py-16 px-4 sm:px-6 border-b border-[#B7A89A]/20 text-[#E8DCC6]">
-      <div className="max-w-7xl mx-auto min-w-0">
-        <div className="flex items-center justify-between gap-3 mb-6">
+    <section className="relative w-full overflow-hidden bg-[#12090C] py-14 sm:py-20 px-4 sm:px-6 border-b border-[#B7A89A]/20 text-[#E8DCC6]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 right-1/3 w-96 h-60 rounded-full bg-[#722F37]/24 blur-[110px]"
+      />
+
+      <div className="relative z-10 max-w-7xl mx-auto min-w-0">
+        <div className="flex items-end justify-between gap-3 mb-7">
           <div>
-            <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-[#B7A89A]">
-              Sacred Collections ✦
+            <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-[#B7A89A]">
+              Curated Divine Archives ✦
             </p>
-            <h2 className="font-display font-bold text-2xl sm:text-4xl tracking-tight text-[#E8DCC6]">
-              Shop by Category
+            <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-tight text-[#FAF3E7] mt-1">
+              Shop by Collection
             </h2>
           </div>
 
@@ -66,8 +108,8 @@ export function CategoryCarousel() {
             }}
             className={`shrink-0 whitespace-nowrap px-4 py-2.5 rounded-full font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
               bestSellersOnly
-                ? "bg-[#E8DCC6] text-[#0C0709] shadow-lg"
-                : "glass-burgundy text-[#E8DCC6]"
+                ? "bg-gradient-to-r from-[#FAF3E7] to-[#D6C4A8] text-[#0C0709] shadow-[0_8px_24px_rgba(232,220,198,0.3)]"
+                : "glass-burgundy text-[#E8DCC6] hover:border-[#E8DCC6]/50"
             }`}
           >
             <Flower2 className="w-3.5 h-3.5" />
@@ -75,8 +117,8 @@ export function CategoryCarousel() {
           </button>
         </div>
 
-        {/* Horizontal Swipeable Cards on Mobile, 6-Col Grid on Desktop */}
-        <div className="flex lg:grid lg:grid-cols-6 gap-3 overflow-x-auto no-scrollbar pb-2 snap-x snap-mandatory">
+        {/* Photo-Rich Arched Collection Cards: Horizontal Swipe on Mobile, 6-Col Grid on Desktop */}
+        <div className="flex lg:grid lg:grid-cols-6 gap-3 sm:gap-4 overflow-x-auto no-scrollbar pb-2 snap-x snap-mandatory">
           {CATEGORIES.map((cat) => {
             const count =
               cat.id === "all"
@@ -88,42 +130,58 @@ export function CategoryCarousel() {
               <motion.button
                 key={cat.id}
                 whileTap={{ scale: 0.96 }}
-                whileHover={{ y: -3 }}
+                whileHover={{ y: -5 }}
                 onClick={() => handleSelect(cat.id)}
-                className={`snap-start shrink-0 w-[144px] sm:w-[168px] lg:w-auto rounded-3xl p-4 text-left transition-all cursor-pointer border ${
+                className={`group snap-start relative shrink-0 w-[152px] sm:w-[176px] lg:w-auto rounded-[26px] p-2 text-left transition-all cursor-pointer border overflow-hidden ${
                   active
-                    ? "bg-gradient-to-br from-[#E8DCC6] to-[#D6C5A9] text-[#0C0709] border-[#E8DCC6] shadow-[0_14px_34px_rgba(0,0,0,0.5)]"
-                    : "glass-burgundy text-[#E8DCC6] hover:border-[#E8DCC6]/45"
+                    ? "bg-gradient-to-b from-[#FAF3E7] via-[#E8DCC6] to-[#D6C4A8] text-[#0C0709] border-[#FAF3E7] shadow-[0_18px_42px_rgba(232,220,198,0.22)]"
+                    : "glass-burgundy text-[#E8DCC6] border-[#B7A89A]/25 hover:border-[#E8DCC6]/50"
                 }`}
               >
-                <div className="flex items-center justify-between mb-6">
+                {/* Arched Poshak Preview Photo */}
+                <div className="relative aspect-[4/3.6] rounded-t-[70px] rounded-b-2xl overflow-hidden bg-[#0C0709]">
+                  <img
+                    src={cat.image}
+                    alt={cat.title}
+                    className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0C0709]/65 via-transparent to-transparent"
+                  />
                   <span
-                    className={`w-9 h-9 rounded-2xl flex items-center justify-center ${
+                    className={`absolute top-2 right-2 font-mono text-[9.5px] font-bold px-2 py-0.5 rounded-full backdrop-blur-md border ${
                       active
-                        ? "bg-[#722F37] text-[#E8DCC6]"
-                        : "bg-[#E8DCC6]/12 text-[#E8DCC6]"
-                    }`}
-                  >
-                    <cat.icon className="w-4 h-4" />
-                  </span>
-                  <span
-                    className={`font-mono text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                      active
-                        ? "bg-[#0C0709]/12 text-[#0C0709]"
-                        : "bg-[#E8DCC6]/12 text-[#B7A89A]"
+                        ? "bg-[#722F37] text-[#FAF3E7] border-[#FAF3E7]/40"
+                        : "bg-[#0C0709]/70 text-[#E8DCC6] border-[#B7A89A]/35"
                     }`}
                   >
                     {count}
                   </span>
+                  <span
+                    className={`absolute bottom-2 left-2 w-7 h-7 rounded-xl backdrop-blur-md flex items-center justify-center border ${
+                      active
+                        ? "bg-[#FAF3E7] text-[#722F37] border-[#FAF3E7]"
+                        : "bg-[#0C0709]/65 text-[#E8DCC6] border-[#E8DCC6]/25"
+                    }`}
+                  >
+                    <cat.icon className="w-3.5 h-3.5" />
+                  </span>
                 </div>
-                <p className="font-bold text-sm leading-tight">{cat.title}</p>
-                <p
-                  className={`text-[11px] mt-0.5 ${
-                    active ? "text-[#4E1D24]" : "text-[#B7A89A]"
-                  }`}
-                >
-                  {cat.sub}
-                </p>
+
+                {/* Title & Subtitle */}
+                <div className="px-2 pt-2.5 pb-1.5">
+                  <p className="font-serif font-bold text-sm leading-tight truncate">
+                    {cat.title}
+                  </p>
+                  <p
+                    className={`font-mono text-[10px] mt-0.5 truncate ${
+                      active ? "text-[#4E1D24] font-semibold" : "text-[#B7A89A]"
+                    }`}
+                  >
+                    {cat.sub}
+                  </p>
+                </div>
               </motion.button>
             );
           })}

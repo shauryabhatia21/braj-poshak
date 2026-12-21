@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   AnimatePresence,
   motion,
+  PanInfo,
   useMotionTemplate,
   useMotionValue,
   useSpring,
@@ -11,14 +12,17 @@ import {
 } from "framer-motion";
 import {
   ArrowRight,
+  Check,
   ChevronLeft,
   ChevronRight,
   Crown,
   Eye,
+  Flame,
   MessageCircle,
   Ruler,
   ShoppingBag,
   Sparkles,
+  Sun,
   Truck,
 } from "lucide-react";
 import { useStore } from "./StoreProvider";
@@ -49,6 +53,16 @@ const SHOWCASE_SLUGS = [
   },
 ];
 
+const AARTI_LIGHTS = [
+  { left: "14%", top: "24%", delay: "0s" },
+  { left: "84%", top: "24%", delay: "0.35s" },
+  { left: "8%", top: "54%", delay: "0.7s" },
+  { left: "90%", top: "54%", delay: "0.2s" },
+  { left: "20%", top: "82%", delay: "0.55s" },
+  { left: "78%", top: "82%", delay: "0.9s" },
+  { left: "50%", top: "9%", delay: "0.45s" },
+];
+
 export function HeroSection() {
   const {
     products,
@@ -65,6 +79,8 @@ export function HeroSection() {
   const [customOpen, setCustomOpen] = useState(false);
   const [customNote, setCustomNote] = useState("");
   const [paused, setPaused] = useState(false);
+  const [aartiGlow, setAartiGlow] = useState(false);
+  const [addedFeedback, setAddedFeedback] = useState(false);
 
   const spotlightLooks = useMemo(() => {
     const matched = SHOWCASE_SLUGS.map((entry) => {
@@ -87,7 +103,8 @@ export function HeroSection() {
     return () => clearInterval(id);
   }, [paused, spotlightLooks.length]);
 
-  const currentLook = spotlightLooks[lookIndex % Math.max(spotlightLooks.length, 1)];
+  const currentLook =
+    spotlightLooks[lookIndex % Math.max(spotlightLooks.length, 1)];
   const currentProduct = currentLook?.product;
   const savings = currentProduct
     ? getSavingsPercent(currentProduct.price, currentProduct.compareAtPrice)
@@ -114,7 +131,7 @@ export function HeroSection() {
   const rotateX = useTransform(sy, [0, 1], [5, -5]);
   const gx = useTransform(sx, [0, 1], ["15%", "85%"]);
   const gy = useTransform(sy, [0, 1], ["15%", "85%"]);
-  const glare = useMotionTemplate`radial-gradient(circle 240px at ${gx} ${gy}, rgba(232,220,198,0.20), transparent 72%)`;
+  const glare = useMotionTemplate`radial-gradient(circle 250px at ${gx} ${gy}, rgba(232,220,198,0.24), transparent 72%)`;
 
   const onArchMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse" || !archRef.current) return;
@@ -128,19 +145,46 @@ export function HeroSection() {
     my.set(0.5);
   };
 
+  const stepLook = (delta: number) => {
+    const len = Math.max(spotlightLooks.length, 1);
+    setLookIndex((prev) => (prev + delta + len) % len);
+  };
+
+  const handleDragEnd = (_: unknown, info: PanInfo) => {
+    if (info.offset.x < -36 || info.velocity.x < -280) {
+      stepLook(1);
+    } else if (info.offset.x > 36 || info.velocity.x > 280) {
+      stepLook(-1);
+    }
+  };
+
+  const handleQuickAdd = () => {
+    if (!currentProduct) return;
+    addToCart(
+      currentProduct,
+      selectedSize,
+      1,
+      customNote.trim() || undefined
+    );
+    setAddedFeedback(true);
+    setTimeout(() => setAddedFeedback(false), 1200);
+  };
+
   return (
     <section
       id="top"
       className="relative w-full overflow-hidden bg-[#0C0709] text-[#E8DCC6] pt-6 pb-14 sm:pt-10 sm:pb-20"
     >
-      {/* Atmospheric Nebula + Subtle Grid */}
+      {/* Dynamic Atmospheric Nebula + Subtle Grid */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 futuristic-grid opacity-40 [mask-image:radial-gradient(ellipse_78%_70%_at_50%_35%,#000_25%,transparent_80%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-0 w-[420px] h-[420px] rounded-full bg-[#722F37]/34 blur-[120px]"
+        className={`pointer-events-none absolute -top-24 right-0 w-[440px] h-[440px] rounded-full blur-[125px] transition-all duration-700 ${
+          aartiGlow ? "bg-[#D97736]/32 scale-110" : "bg-[#722F37]/36"
+        }`}
       />
       <div
         aria-hidden="true"
@@ -149,7 +193,7 @@ export function HeroSection() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          {/* LEFT: Editorial Story, Interactive Swatch Strip & WebGL CTAs (First on Mobile!) */}
+          {/* LEFT: Regal Brand Header, Interactive Look Switcher & WebGL CTAs */}
           <div className="lg:col-span-6 text-center lg:text-left space-y-5 min-w-0">
             <motion.div
               initial={{ opacity: 0, y: 10 }}
@@ -167,7 +211,7 @@ export function HeroSection() {
               transition={{ duration: 0.42, delay: 0.06 }}
               className="space-y-3"
             >
-              <h1 className="font-royal font-extrabold text-[clamp(2.55rem,9.8vw,5.1rem)] leading-[0.98] tracking-[0.04em] uppercase bg-gradient-to-r from-[#FFF7EA] via-[#E8DCC6] to-[#B7A89A] bg-clip-text text-transparent drop-shadow-[0_6px_28px_rgba(0,0,0,0.6)]">
+              <h1 className="font-royal font-extrabold text-[clamp(2.65rem,10vw,5.25rem)] leading-[0.96] tracking-[0.04em] uppercase bg-gradient-to-r from-[#FFF8EC] via-[#E8DCC6] to-[#B7A89A] bg-clip-text text-transparent drop-shadow-[0_8px_32px_rgba(0,0,0,0.65)]">
                 {settings.brandName}
               </h1>
 
@@ -188,7 +232,7 @@ export function HeroSection() {
             <div className="pt-1 space-y-2.5">
               <div className="flex items-center justify-center lg:justify-start gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#B7A89A]">
                 <Sparkles className="w-3.5 h-3.5 text-[#E8DCC6]" />
-                <span>Tap a Royal Look to Preview</span>
+                <span>Tap or Swipe Poshak Look</span>
               </div>
 
               <div className="flex items-center justify-start sm:justify-center lg:justify-start gap-2 overflow-x-auto no-scrollbar py-1 px-0.5">
@@ -203,7 +247,7 @@ export function HeroSection() {
                       onClick={() => setLookIndex(idx)}
                       className={`relative shrink-0 flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-full border transition-all cursor-pointer ${
                         active
-                          ? "bg-[#FAF3E7] text-[#0C0709] border-[#FAF3E7] shadow-[0_8px_24px_rgba(232,220,198,0.28)]"
+                          ? "bg-gradient-to-r from-[#FAF3E7] to-[#E2D2B7] text-[#0C0709] border-[#FAF3E7] shadow-[0_8px_24px_rgba(232,220,198,0.3)]"
                           : "glass-obsidian text-[#E8DCC6] border-[#B7A89A]/25 hover:border-[#E8DCC6]/50"
                       }`}
                     >
@@ -270,8 +314,36 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* RIGHT: Unique Temple Jharokha Archway Frame (100% Uncovered Poshak!) */}
+          {/* RIGHT: Interactive Swipeable Jharokha Arch + Sandhya Aarti Glow Mode */}
           <div className="lg:col-span-6 flex flex-col items-center">
+            {/* Unique Daylight Darshan vs Sandhya Aarti Glow Mode Switch */}
+            <div className="mb-3.5 inline-flex items-center gap-1 p-1 rounded-full glass-obsidian border border-[#B7A89A]/25 shadow-lg">
+              <button
+                type="button"
+                onClick={() => setAartiGlow(false)}
+                className={`px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
+                  !aartiGlow
+                    ? "bg-[#E8DCC6] text-[#0C0709]"
+                    : "text-[#B7A89A] hover:text-[#FAF3E7]"
+                }`}
+              >
+                <Sun className="w-3 h-3" />
+                <span>Daylight</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setAartiGlow(true)}
+                className={`px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
+                  aartiGlow
+                    ? "bg-gradient-to-r from-[#F6D399] to-[#E8DCC6] text-[#0C0709] shadow-[0_0_16px_rgba(246,211,153,0.5)]"
+                    : "text-[#B7A89A] hover:text-[#FAF3E7]"
+                }`}
+              >
+                <Flame className="w-3 h-3" />
+                <span>Aarti Glow ✨</span>
+              </button>
+            </div>
+
             <motion.div
               ref={archRef}
               onPointerMove={onArchMove}
@@ -286,9 +358,9 @@ export function HeroSection() {
                 transformPerspective: 1000,
                 willChange: "transform",
               }}
-              className="relative w-full max-w-[335px] sm:max-w-[390px] mx-auto"
+              className="relative w-full max-w-[340px] sm:max-w-[395px] mx-auto"
             >
-              {/* Subtle Floating Radha-Krishna & Brand Medallions */}
+              {/* Subtle Floating Radha-Krishna Medallions */}
               <div className="hidden sm:flex animate-float-gentle absolute -left-8 top-20 z-30 w-16 h-16 rounded-full p-1 bg-gradient-to-br from-[#E8DCC6] to-[#722F37] shadow-2xl">
                 <img
                   src="/images/krishna.jpg"
@@ -311,19 +383,33 @@ export function HeroSection() {
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-1 sm:-inset-2 rounded-t-[190px] rounded-b-[42px] bg-gradient-to-b from-[#E8DCC6]/25 via-[#722F37]/30 to-transparent blur-xl opacity-70"
+                className={`pointer-events-none absolute -inset-2 rounded-t-[190px] rounded-b-[42px] blur-xl transition-all duration-700 ${
+                  aartiGlow
+                    ? "bg-gradient-to-b from-[#F6D399]/50 via-[#D97736]/35 to-[#722F37]/30 opacity-95"
+                    : "bg-gradient-to-b from-[#E8DCC6]/25 via-[#722F37]/30 to-transparent opacity-70"
+                }`}
               />
 
               {/* Ornate Jharokha Arch Container */}
-              <div className="relative rounded-t-[165px] rounded-b-[30px] glass-burgundy p-2.5 sm:p-3 shadow-[0_28px_72px_rgba(0,0,0,0.75)] overflow-hidden">
+              <div
+                className={`relative rounded-t-[165px] rounded-b-[30px] glass-burgundy p-2.5 sm:p-3 shadow-[0_28px_72px_rgba(0,0,0,0.75)] overflow-hidden transition-colors duration-500 ${
+                  aartiGlow ? "border-[#F6D399]/60" : ""
+                }`}
+              >
                 <motion.div
                   aria-hidden="true"
                   style={{ background: glare }}
                   className="pointer-events-none absolute inset-0 z-20"
                 />
 
-                {/* Clean 100%-Visible Poshak Viewport */}
-                <div className="relative aspect-[4/4.6] rounded-t-[152px] rounded-b-[22px] overflow-hidden bg-[#0C0709] border border-[#E8DCC6]/22">
+                {/* Swipeable Clean 100%-Visible Poshak Viewport */}
+                <motion.div
+                  drag="x"
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.14}
+                  onDragEnd={handleDragEnd}
+                  className="relative aspect-[4/4.6] rounded-t-[152px] rounded-b-[22px] overflow-hidden bg-[#0C0709] border border-[#E8DCC6]/22 touch-pan-y cursor-grab active:cursor-grabbing"
+                >
                   <AnimatePresence mode="wait">
                     <motion.img
                       key={currentProduct?.id || "hero-img"}
@@ -335,13 +421,40 @@ export function HeroSection() {
                       initial={{ opacity: 0, scale: 1.07 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.96 }}
-                      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
                       onClick={() => currentProduct && setActiveProduct(currentProduct)}
-                      className="w-full h-full object-cover cursor-pointer"
+                      style={{
+                        filter: aartiGlow
+                          ? "brightness(1.06) contrast(1.05) saturate(1.12)"
+                          : undefined,
+                      }}
+                      className="w-full h-full object-cover select-none pointer-events-auto"
+                      draggable={false}
                     />
                   </AnimatePresence>
 
-                  {/* Tiny Floating Top Crown Price Pill (Never blocks center embroidery!) */}
+                  {/* Candlelight Aarti Micro-LED Sparkle Rim when Aarti Glow is active */}
+                  {aartiGlow && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 z-20"
+                    >
+                      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(246,211,153,0.16),transparent_68%)]" />
+                      {AARTI_LIGHTS.map((dot, idx) => (
+                        <span
+                          key={idx}
+                          style={{
+                            left: dot.left,
+                            top: dot.top,
+                            animationDelay: dot.delay,
+                          }}
+                          className="animate-twinkle absolute w-2.5 h-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FFE8B3] shadow-[0_0_16px_4px_rgba(246,211,153,0.85)]"
+                        />
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Tiny Floating Top Crown Price Pill */}
                   {currentProduct && (
                     <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0C0709]/68 backdrop-blur-xl border border-[#E8DCC6]/30 shadow-lg whitespace-nowrap">
                       <span className="font-mono text-[10px] font-bold text-[#E8DCC6]">
@@ -355,36 +468,43 @@ export function HeroSection() {
                     </div>
                   )}
 
-                  {/* Subtle Prev / Next Buttons on Arch Lower Corners */}
+                  {/* Arch Lower Controls + Slide Dots */}
                   <button
                     type="button"
                     aria-label="Previous look"
-                    onClick={() =>
-                      setLookIndex(
-                        (i) =>
-                          (i - 1 + spotlightLooks.length) %
-                          Math.max(spotlightLooks.length, 1)
-                      )
-                    }
+                    onClick={() => stepLook(-1)}
                     className="absolute bottom-3 left-3 z-20 w-8 h-8 rounded-full bg-[#0C0709]/65 backdrop-blur-md border border-[#E8DCC6]/25 flex items-center justify-center text-[#E8DCC6] hover:bg-[#722F37] transition-colors cursor-pointer"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
+
+                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0C0709]/55 backdrop-blur-md">
+                    {spotlightLooks.map((_, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        aria-label={`Look ${i + 1}`}
+                        onClick={() => setLookIndex(i)}
+                        className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                          i === lookIndex % spotlightLooks.length
+                            ? "w-5 bg-[#FAF3E7]"
+                            : "w-1.5 bg-[#B7A89A]/50"
+                        }`}
+                      />
+                    ))}
+                  </div>
+
                   <button
                     type="button"
                     aria-label="Next look"
-                    onClick={() =>
-                      setLookIndex(
-                        (i) => (i + 1) % Math.max(spotlightLooks.length, 1)
-                      )
-                    }
+                    onClick={() => stepLook(1)}
                     className="absolute bottom-3 right-3 z-20 w-8 h-8 rounded-full bg-[#0C0709]/65 backdrop-blur-md border border-[#E8DCC6]/25 flex items-center justify-center text-[#E8DCC6] hover:bg-[#722F37] transition-colors cursor-pointer"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
-                </div>
+                </motion.div>
 
-                {/* Below-Image Frosted Info & Quick Seva Dock (Zero overlap on dress!) */}
+                {/* Below-Image Frosted Info & Quick Seva Dock */}
                 {currentProduct && (
                   <div className="mt-2.5 rounded-[22px] bg-[#0C0709]/78 backdrop-blur-xl border border-[#B7A89A]/20 p-3 sm:p-3.5 space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
@@ -442,21 +562,24 @@ export function HeroSection() {
                     </AnimatePresence>
 
                     <div className="grid grid-cols-2 gap-2">
-                      <button
+                      <motion.button
+                        whileTap={{ scale: 0.94 }}
                         type="button"
-                        onClick={() =>
-                          addToCart(
-                            currentProduct,
-                            selectedSize,
-                            1,
-                            customNote.trim() || undefined
-                          )
-                        }
-                        className="h-9 rounded-xl bg-gradient-to-r from-[#FAF3E7] to-[#D9C7AB] text-[#0C0709] font-mono text-[10px] font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5 shadow cursor-pointer active:scale-95 transition-transform"
+                        onClick={handleQuickAdd}
+                        className="h-9 rounded-xl bg-gradient-to-r from-[#FAF3E7] to-[#D9C7AB] text-[#0C0709] font-mono text-[10px] font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5 shadow cursor-pointer"
                       >
-                        <ShoppingBag className="w-3.5 h-3.5" />
-                        <span>Add ({selectedSize.split(" ")[0]})</span>
-                      </button>
+                        {addedFeedback ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-[#722F37]" />
+                            <span>Added!</span>
+                          </>
+                        ) : (
+                          <>
+                            <ShoppingBag className="w-3.5 h-3.5" />
+                            <span>Add ({selectedSize.split(" ")[0]})</span>
+                          </>
+                        )}
+                      </motion.button>
 
                       <button
                         type="button"
@@ -495,7 +618,7 @@ export function HeroSection() {
           ].map((feat) => (
             <div
               key={feat.title}
-              className="rounded-2xl glass-obsidian px-4 py-3.5 flex items-center gap-3.5"
+              className="rounded-2xl glass-obsidian px-4 py-3.5 flex items-center gap-3.5 hover:border-[#E8DCC6]/40 transition-colors"
             >
               <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#722F37] to-[#4E1D24] border border-[#E8DCC6]/25 flex items-center justify-center text-[#E8DCC6] shrink-0 shadow-md">
                 <feat.icon className="w-4 h-4" />

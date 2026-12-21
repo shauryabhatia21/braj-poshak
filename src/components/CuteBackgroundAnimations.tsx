@@ -305,9 +305,10 @@ export function CuteBackgroundAnimations() {
         {bursts.map((b) => (
           <div key={b.id} style={{ left: b.x, top: b.y }} className="absolute">
             {[
-              { tx: "-18px", ty: "-26px", sym: "✦", color: "#E8DCC6" },
-              { tx: "18px", ty: "-28px", sym: "🪷", color: "#E8DCC6" },
-              { tx: "0px", ty: "-38px", sym: "✧", color: "#B7A89A" },
+              { tx: "-20px", ty: "-28px", sym: "✦", color: "#FAF3E7" },
+              { tx: "20px", ty: "-28px", sym: "❖", color: "#B7A89A" },
+              { tx: "0px", ty: "-42px", sym: "✧", color: "#E8DCC6" },
+              { tx: "-8px", ty: "-14px", sym: "•", color: "#722F37" },
             ].map((p, i) => (
               <span
                 key={i}
@@ -318,7 +319,7 @@ export function CuteBackgroundAnimations() {
                     color: p.color,
                   } as React.CSSProperties
                 }
-                className="bloom-particle absolute text-sm drop-shadow-sm"
+                className="bloom-particle absolute text-xs sm:text-sm drop-shadow-[0_0_8px_rgba(232,220,198,0.65)]"
               >
                 {p.sym}
               </span>

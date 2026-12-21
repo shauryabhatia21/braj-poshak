@@ -131,64 +131,67 @@ export function ShowcaseSections() {
 
   return (
     <>
-      {/* 1. Craft & Seva Chapters (Mocha Cream editorial contrast section) */}
-      <section className="bg-[#E8DCC6] text-[#0C0709] py-14 sm:py-20 px-4 sm:px-6 border-y border-[#B7A89A]">
+      {/* 1. Craft & Seva Chapters (Elevated Champagne-Ivory Bento Grid) */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#EFE4D1] via-[#E8DCC6] to-[#DECDB0] text-[#0C0709] py-16 sm:py-22 px-4 sm:px-6 border-y border-[#B7A89A]">
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8 sm:mb-12">
             <div>
-              <p
-                style={{ fontFamily: "var(--font-script)" }}
-                className="text-2xl text-[#722F37]"
-              >
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#722F37]/10 border border-[#722F37]/20 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#722F37] mb-2">
                 Studio Seva • Four Devotional Steps
-              </p>
-              <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#0C0709] mt-0.5">
+              </span>
+              <h2 className="font-display font-bold text-3xl sm:text-5xl text-[#0C0709] mt-0.5 leading-tight">
                 How Every Poshak Is Crafted
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-[#4E1D24] max-w-sm">
+            <p className="text-xs sm:text-sm text-[#4E1D24] max-w-sm leading-relaxed">
               Zero factory rush. Every Thakurji dress is hand-cut, embellished, and inspected in small studio batches.
             </p>
           </div>
 
-          <div className="divide-y divide-[#722F37]/20 border-y border-[#722F37]/20">
-            {CHAPTERS.map((ch) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+            {CHAPTERS.map((ch, idx) => (
               <motion.div
                 key={ch.num}
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.35 }}
-                className="py-5 sm:py-7 grid grid-cols-1 md:grid-cols-12 gap-4 items-start"
+                transition={{ duration: 0.36, delay: idx * 0.06 }}
+                whileHover={{ y: -4 }}
+                className="group relative rounded-[28px] bg-[#FAF3E7]/72 backdrop-blur-xl border border-[#722F37]/20 p-5 sm:p-7 shadow-[0_18px_46px_rgba(78,29,36,0.08)] hover:border-[#722F37]/45 transition-all overflow-hidden flex flex-col justify-between gap-4"
               >
-                <div className="md:col-span-2 flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-[#0C0709] text-[#E8DCC6] flex items-center justify-center shadow-md shrink-0">
-                    <ch.icon className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="font-mono text-[10px] font-bold text-[#722F37] block">
-                      CHAPTER {ch.num}
-                    </span>
-                    <span className="font-mono text-xs font-extrabold text-[#0C0709]">
-                      {ch.time}
-                    </span>
-                  </div>
-                </div>
+                {/* Giant Subtle Watermark Chapter Numeral */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-3 right-4 font-royal font-extrabold text-7xl sm:text-8xl text-[#722F37]/[0.07] select-none"
+                >
+                  {ch.num}
+                </span>
 
-                <div className="md:col-span-6">
-                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#0C0709]">
-                    {ch.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm text-[#4E1D24] leading-relaxed">
+                <div className="space-y-3 relative z-10">
+                  <div className="flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#722F37] to-[#4E1D24] text-[#FAF3E7] flex items-center justify-center shadow-lg shrink-0 group-hover:scale-105 transition-transform">
+                      <ch.icon className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#722F37] block">
+                        Chapter {ch.num} • {ch.time}
+                      </span>
+                      <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#0C0709] leading-snug">
+                        {ch.title}
+                      </h3>
+                    </div>
+                  </div>
+
+                  <p className="text-sm text-[#4E1D24] leading-relaxed">
                     {ch.desc}
                   </p>
                 </div>
 
-                <div className="md:col-span-4 flex flex-wrap md:justify-end gap-1.5">
+                <div className="relative z-10 flex flex-wrap gap-1.5 pt-2 border-t border-[#722F37]/12">
                   {ch.tags.map((t) => (
                     <span
                       key={t}
-                      className="px-2.5 py-1 rounded-full border border-[#722F37]/30 bg-[#722F37] text-[10px] font-mono font-bold uppercase tracking-wider text-[#E8DCC6]"
+                      className="px-2.5 py-1 rounded-full border border-[#722F37]/25 bg-[#722F37] text-[10px] font-mono font-bold uppercase tracking-wider text-[#FAF3E7]"
                     >
                       {t}
                     </span>

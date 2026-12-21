@@ -318,6 +318,7 @@ function ProductCard({ product }: { product: Product }) {
   const [selectedVariant, setSelectedVariant] = useState(
     product.variants[0] || "3 No. (7-8 in)"
   );
+  const [justAdded, setJustAdded] = useState(false);
   const wished = wishlistIds.includes(product.id);
   const savings = getSavingsPercent(product.price, product.compareAtPrice);
   const avgRating =
@@ -328,11 +329,17 @@ function ProductCard({ product }: { product: Product }) {
         ).toFixed(1)
       : null;
 
+  const handleCardAdd = () => {
+    addToCart(product, selectedVariant, 1);
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 1150);
+  };
+
   return (
     <motion.article
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.22 }}
-      className="group glass-burgundy rounded-[22px] sm:rounded-3xl overflow-hidden flex flex-col justify-between shadow-[0_14px_34px_rgba(0,0,0,0.45)] hover:border-[#E8DCC6]/55 transition-colors duration-200"
+      whileHover={{ y: -5 }}
+      transition={{ duration: 0.24 }}
+      className="group glass-burgundy rounded-[22px] sm:rounded-3xl overflow-hidden flex flex-col justify-between shadow-[0_14px_34px_rgba(0,0,0,0.45)] hover:shadow-[0_24px_56px_rgba(114,47,55,0.42)] hover:border-[#E8DCC6]/60 transition-all duration-300"
     >
       {/* 4:5 Image Frame */}
       <div className="relative aspect-[4/5] bg-[#0C0709] overflow-hidden">
@@ -343,8 +350,28 @@ function ProductCard({ product }: { product: Product }) {
           <img
             src={product.images[0] || "/images/placeholders/poshak-default.svg"}
             alt={product.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            className={`w-full h-full object-cover transition-transform duration-700 ${
+              product.images[1]
+                ? "group-hover:opacity-0 group-hover:scale-105"
+                : "group-hover:scale-108"
+            }`}
           />
+          {product.images[1] && (
+            <img
+              src={product.images[1]}
+              alt={`${product.name} alternate view`}
+              className="absolute inset-0 w-full h-full object-cover opacity-0 scale-105 group-hover:opacity-100 group-hover:scale-100 transition-all duration-500"
+            />
+          )}
+        </button>
+
+        {/* Subtle Hover Quick View Pill */}
+        <button
+          type="button"
+          onClick={() => setActiveProduct(product)}
+          className="hidden sm:flex opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 absolute bottom-2.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#0C0709]/78 backdrop-blur-xl border border-[#E8DCC6]/35 text-[#FAF3E7] font-mono text-[9.5px] font-bold uppercase tracking-wider cursor-pointer shadow-lg"
+        >
+          Quick View
         </button>
 
         {/* Subtle Twinkle Indicator for LED Poshaks */}
@@ -468,13 +495,26 @@ function ProductCard({ product }: { product: Product }) {
         {/* Thumb-Friendly Dual Bottom CTAs */}
         <div className="grid grid-cols-2 gap-1.5 pt-1">
           <motion.button
-            whileTap={{ scale: 0.94 }}
+            whileTap={{ scale: 0.92 }}
             disabled={!product.inStock}
-            onClick={() => addToCart(product, selectedVariant, 1)}
-            className="btn-cute-shine h-10 rounded-xl glass-latte text-[#E8DCC6] text-[11px] font-bold flex items-center justify-center gap-1 disabled:opacity-40 transition-all cursor-pointer"
+            onClick={handleCardAdd}
+            className={`btn-cute-shine h-10 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 disabled:opacity-40 transition-all cursor-pointer ${
+              justAdded
+                ? "bg-[#722F37] text-[#FAF3E7] border border-[#E8DCC6]/50"
+                : "glass-latte text-[#E8DCC6]"
+            }`}
           >
-            <ShoppingBag className="w-3.5 h-3.5" />
-            <span>Cart</span>
+            {justAdded ? (
+              <>
+                <Check className="w-3.5 h-3.5" />
+                <span>Added!</span>
+              </>
+            ) : (
+              <>
+                <ShoppingBag className="w-3.5 h-3.5" />
+                <span>Cart</span>
+              </>
+            )}
           </motion.button>
 
           <motion.button
