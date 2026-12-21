@@ -5,7 +5,9 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUpRight,
+  Award,
   Crown,
+  Flower2,
   Gem,
   Heart,
   LayoutGrid,
@@ -29,10 +31,12 @@ const NAV_CATEGORIES: {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { id: "all", shortLabel: "All", label: "All Poshaks", tag: "01", icon: LayoutGrid },
-  { id: "premium", shortLabel: "Silk", label: "Premium Silk", tag: "02", icon: Crown },
-  { id: "lights", shortLabel: "LED Aarti", label: "LED Aarti", tag: "03", icon: Sparkles },
-  { id: "simple", shortLabel: "Nitya Seva", label: "Nitya Seva", tag: "04", icon: Sun },
-  { id: "shringar", shortLabel: "Shringar", label: "Mukut & Shringar", tag: "05", icon: Gem },
+  { id: "midrange", shortLabel: "Mid Range", label: "Mid Range", tag: "02", icon: Flower2 },
+  { id: "uppermid", shortLabel: "Upper Mid", label: "Upper Mid-Range", tag: "03", icon: Award },
+  { id: "premium", shortLabel: "Silk", label: "Premium Silk", tag: "04", icon: Crown },
+  { id: "lights", shortLabel: "LED Aarti", label: "LED Aarti", tag: "05", icon: Sparkles },
+  { id: "simple", shortLabel: "Nitya Seva", label: "Nitya Seva", tag: "06", icon: Sun },
+  { id: "shringar", shortLabel: "Shringar", label: "Mukut & Shringar", tag: "07", icon: Gem },
 ];
 
 export function Navbar() {
@@ -204,7 +208,7 @@ export function Navbar() {
               aria-label="Primary Braj Poshak Collections"
               className="hidden lg:flex items-center justify-center gap-1 px-1.5 py-1 rounded-full bg-[#0C0709]/55 border border-[#B7A89A]/18 shadow-[inset_0_1px_0_rgba(232,220,198,0.08)]"
             >
-              {NAV_CATEGORIES.map((item) => {
+              {NAV_CATEGORIES.slice(0, 6).map((item) => {
                 const isActive = !bestSellersOnly && activeCategory === item.id;
                 const Icon = item.icon;
                 return (
@@ -330,7 +334,7 @@ export function Navbar() {
                       <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#B7A89A] px-2 pb-1">
                         Thakurji Collections
                       </p>
-                      {NAV_CATEGORIES.map((item) => {
+                      {NAV_CATEGORIES.slice(0, 6).map((item) => {
                         const isActive = !bestSellersOnly && activeCategory === item.id;
                         return (
                           <button
@@ -365,7 +369,7 @@ export function Navbar() {
                       >
                         <span className="flex items-center gap-3">
                           <span className="font-mono text-[11px] text-[#B7A89A]">
-                            06
+                            08
                           </span>
                           <span className="text-base font-medium">
                             Singhasan &amp; Seva

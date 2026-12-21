@@ -104,6 +104,8 @@ export function Footer() {
               {(
                 [
                   ["all", "All Poshaks"],
+                  ["midrange", "Mid Range Poshaks"],
+                  ["uppermid", "Upper Mid-Range"],
                   ["premium", "Premium Silk"],
                   ["lights", "LED Aarti Poshaks"],
                   ["simple", "Nitya Seva Cotton"],

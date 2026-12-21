@@ -158,10 +158,18 @@ const token = createAdminSessionToken("shauryabhatia177@gmail.com");
 assert.equal(verifyAdminSessionToken(token), true);
 assert.equal(verifyAdminSessionToken(`${token}tampered`), false);
 
-// 4. Seed Catalog Integrity (8 Thakurji products, all 5 categories, valid local images)
-assert.equal(DEFAULT_STORE_DATA.products.length, 8);
+// 4. Seed Catalog Integrity (13 Thakurji products, all 7 categories, valid local images)
+assert.equal(DEFAULT_STORE_DATA.products.length, 13);
 assert.ok(DEFAULT_STORE_DATA.products.some((p) => p.price === null));
 assert.ok(DEFAULT_STORE_DATA.products.some((p) => p.price === 2499));
+assert.equal(
+  DEFAULT_STORE_DATA.products.filter((p) => p.category === "midrange").length,
+  4
+);
+assert.equal(
+  DEFAULT_STORE_DATA.products.filter((p) => p.category === "uppermid").length,
+  1
+);
 assert.equal(DEFAULT_STORE_DATA.settings.whatsappNumber, "919286775371");
 assert.equal(DEFAULT_STORE_DATA.settings.contactEmail, "shauryabhatia177@gmail.com");
 for (const prod of DEFAULT_STORE_DATA.products) {
@@ -174,7 +182,7 @@ for (const prod of DEFAULT_STORE_DATA.products) {
   }
 }
 const cats = new Set(DEFAULT_STORE_DATA.products.map((p) => p.category));
-for (const c of ["premium", "lights", "simple", "shringar", "seva"]) {
+for (const c of ["midrange", "uppermid", "premium", "lights", "simple", "shringar", "seva"]) {
   assert.ok(cats.has(c as Product["category"]), `Missing category: ${c}`);
 }
 

@@ -29,12 +29,24 @@ type AvailabilityFilter = "all" | "in-stock" | "sold-out";
 
 const CATEGORY_TABS: { id: CategoryId; label: string }[] = [
   { id: "all", label: "All" },
+  { id: "midrange", label: "Mid Range" },
+  { id: "uppermid", label: "Upper Mid-Range" },
   { id: "premium", label: "Premium Silk" },
   { id: "lights", label: "LED Aarti" },
   { id: "simple", label: "Nitya Seva" },
   { id: "shringar", label: "Mukut & Shringar" },
   { id: "seva", label: "Singhasan & Seva" },
 ];
+
+const CATEGORY_LABELS: Record<Exclude<CategoryId, "all">, string> = {
+  midrange: "Mid Range",
+  uppermid: "Upper Mid-Range",
+  premium: "Premium Silk",
+  lights: "LED Aarti",
+  simple: "Nitya Seva",
+  shringar: "Shringar",
+  seva: "Seva",
+};
 
 export function CatalogSection() {
   const {
@@ -439,7 +451,7 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
       <div className="p-2.5 sm:p-4 flex-1 flex flex-col justify-between gap-2.5">
         <div>
           <div className="flex items-center justify-between gap-1 font-mono text-[10px] uppercase tracking-wider text-[#B7A89A]">
-            <span>{product.category}</span>
+            <span>{CATEGORY_LABELS[product.category] ?? product.category}</span>
             {avgRating && (
               <span className="flex items-center gap-0.5 text-[#E8DCC6]">
                 <Star className="w-3 h-3 fill-[#E8DCC6]" />

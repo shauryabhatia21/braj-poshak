@@ -1,5 +1,7 @@
 export type CategoryId =
   | "all"
+  | "midrange"
+  | "uppermid"
   | "premium"
   | "lights"
   | "simple"

@@ -727,6 +727,8 @@ export function AdminModal() {
                             }
                             className="h-10 px-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 text-xs text-[#E8DCC6]"
                           >
+                            <option value="midrange">Mid Range Poshak</option>
+                            <option value="uppermid">Upper Mid-Range Poshak</option>
                             <option value="premium">Premium Silk Poshak</option>
                             <option value="lights">LED Aarti Poshak</option>
                             <option value="simple">Nitya Seva Cotton</option>

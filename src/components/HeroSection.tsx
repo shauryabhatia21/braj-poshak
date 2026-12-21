@@ -30,24 +30,24 @@ import { Product } from "@/lib/types";
 
 const SHOWCASE_SLUGS = [
   {
-    slug: "basant-utsav-poshak",
+    slug: "royal-blue-dual-peacock-mor-pankh-poshak",
+    tag: "Mor Pankh Shahi",
+    tagline: "Upper Mid-Range • Dual Peacock Kundan",
+  },
+  {
+    slug: "basant-utsav-zari-silk-poshak",
     tag: "Royal Katan Silk",
     tagline: "Crimson & Hand-Worked Gold Zari",
   },
   {
-    slug: "jyoti-mahatsav-led-poshak",
+    slug: "haldi-yellow-kundan-leaf-pearl-poshak",
+    tag: "Haldi Kundan",
+    tagline: "Mid Range • Silver Leaf & Pearl Work",
+  },
+  {
+    slug: "jyoti-mahatsav-led-aarti-poshak",
     tag: "LED Aarti Halo",
     tagline: "Luminous Concealed Evening Glow",
-  },
-  {
-    slug: "kundan-shahi-poshak",
-    tag: "Bridal Zardozi",
-    tagline: "Gemstone Kundan Temple Finery",
-  },
-  {
-    slug: "radha-krishna-yugal-poshak",
-    tag: "Yugal Sarkar",
-    tagline: "Matched Divine Couple Ensemble",
   },
 ];
 

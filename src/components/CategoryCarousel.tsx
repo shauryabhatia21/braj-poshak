@@ -29,6 +29,20 @@ const CATEGORIES: {
     icon: LayoutGrid,
   },
   {
+    id: "midrange",
+    title: "Mid Range",
+    sub: "Pearl & Stone Work",
+    image: "/images/products/haldi-kundan-front.jpg",
+    icon: Flower2,
+  },
+  {
+    id: "uppermid",
+    title: "Upper Mid-Range",
+    sub: "Mor Pankh & Kundan",
+    image: "/images/products/morpankh-shahi-front.jpg",
+    icon: Crown,
+  },
+  {
     id: "premium",
     title: "Premium Silk",
     sub: "Zari & Kundan",
@@ -118,8 +132,8 @@ export function CategoryCarousel() {
           </button>
         </div>
 
-        {/* Photo-Rich Arched Collection Cards: Horizontal Swipe on Mobile, 6-Col Grid on Desktop */}
-        <div className="flex lg:grid lg:grid-cols-6 gap-3 sm:gap-4 overflow-x-auto no-scrollbar pb-2 snap-x snap-mandatory">
+        {/* Photo-Rich Arched Collection Cards: Horizontal Swipe on Mobile, 4x2 Grid on Desktop */}
+        <div className="flex lg:grid lg:grid-cols-4 gap-3 sm:gap-4 overflow-x-auto no-scrollbar pb-2 snap-x snap-mandatory">
           {CATEGORIES.map((cat, idx) => {
             const count =
               cat.id === "all"
