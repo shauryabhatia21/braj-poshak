@@ -132,13 +132,13 @@ export function Navbar() {
               : "px-2 sm:px-4 py-1.5 sm:py-2"
           }`}
         >
-          <div className="flex items-center justify-between gap-1.5 sm:gap-3">
+          <div className="flex items-center justify-between gap-1 sm:gap-3">
             {/* LEFT: Mobile Drawer + Search | Desktop Regal Brand Identity */}
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1 shrink-0">
               <button
                 aria-label="Open menu"
                 onClick={() => setMenuOpen(true)}
-                className="lg:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-full glass-latte flex items-center justify-center text-[#E8DCC6] active:scale-95 transition-transform cursor-pointer"
+                className="lg:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-full glass-latte flex items-center justify-center text-[#E8DCC6] active:scale-95 transition-transform cursor-pointer"
               >
                 <Menu className="w-4 h-4" />
               </button>
@@ -146,9 +146,9 @@ export function Navbar() {
               <button
                 onClick={() => setSearchOpen(true)}
                 aria-label="Search poshaks"
-                className="lg:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-full glass-latte flex items-center justify-center text-[#E8DCC6] active:scale-95 transition-transform cursor-pointer"
+                className="lg:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-full glass-latte flex items-center justify-center text-[#E8DCC6] active:scale-95 transition-transform cursor-pointer"
               >
-                <Search className="w-4 h-4" />
+                <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </button>
 
               {/* Desktop Brand Lockup (Command Bar Left Slot) */}
@@ -174,23 +174,23 @@ export function Navbar() {
               </a>
             </div>
 
-            {/* CENTER: Mobile Centered Brand Wordmark */}
+            {/* CENTER: Mobile Centered Brand Wordmark (never truncated) */}
             <a
               href="#top"
-              className="flex lg:hidden items-center gap-2 group min-w-0 shrink"
+              className="flex lg:hidden items-center gap-1.5 sm:gap-2 group shrink-0"
             >
-              <div className="relative w-8 h-8 rounded-full p-[1.5px] bg-gradient-to-tr from-[#722F37] via-[#E8DCC6] to-[#B7A89A] shadow-md shrink-0">
+              <div className="relative w-7 h-7 sm:w-8 sm:h-8 rounded-full p-[1.5px] bg-gradient-to-tr from-[#722F37] via-[#E8DCC6] to-[#B7A89A] shadow-md shrink-0">
                 <img
                   src="/images/logo.jpg"
                   alt="Braj Poshak logo"
                   className="w-full h-full rounded-full object-cover"
                 />
               </div>
-              <div className="flex flex-col leading-none min-w-0">
-                <span className="font-royal text-[14px] sm:text-[17px] font-bold tracking-[0.06em] uppercase bg-gradient-to-r from-[#FAF3E7] via-[#E8DCC6] to-[#B7A89A] bg-clip-text text-transparent truncate">
+              <div className="flex flex-col leading-none">
+                <span className="font-royal text-[12.5px] min-[380px]:text-[14px] sm:text-[17px] font-bold tracking-[0.03em] sm:tracking-[0.06em] uppercase whitespace-nowrap bg-gradient-to-r from-[#FAF3E7] via-[#E8DCC6] to-[#B7A89A] bg-clip-text text-transparent">
                   {settings.brandName}
                 </span>
-                <span className="font-mono text-[7px] sm:text-[8px] font-semibold tracking-[0.18em] uppercase text-[#B7A89A] truncate mt-0.5">
+                <span className="font-mono text-[6.5px] min-[380px]:text-[7.5px] sm:text-[8px] font-semibold tracking-[0.12em] sm:tracking-[0.18em] uppercase whitespace-nowrap text-[#B7A89A] mt-0.5">
                   {settings.ownerLine}
                 </span>
               </div>
@@ -232,7 +232,7 @@ export function Navbar() {
             </nav>
 
             {/* RIGHT: Search, Wishlist & Highlighted Bag CTA */}
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               <span className="hidden lg:block h-5 w-px bg-[#B7A89A]/20 mr-0.5" />
 
               <button
@@ -247,11 +247,11 @@ export function Navbar() {
               <button
                 onClick={() => setWishlistOpen(true)}
                 aria-label="Open wishlist"
-                className="relative w-9 h-9 rounded-full glass-latte flex items-center justify-center text-[#E8DCC6] active:scale-95 hover:border-[#E8DCC6]/50 transition-all cursor-pointer"
+                className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full glass-latte flex items-center justify-center text-[#E8DCC6] active:scale-95 hover:border-[#E8DCC6]/50 transition-all cursor-pointer"
               >
-                <Heart className="w-4 h-4" />
+                <Heart className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 {wishlistIds.length > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#722F37] border border-[#E8DCC6]/60 text-[#E8DCC6] font-mono text-[9px] font-bold flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 rounded-full bg-[#722F37] border border-[#E8DCC6]/60 text-[#E8DCC6] font-mono text-[8.5px] font-bold flex items-center justify-center">
                     {wishlistIds.length}
                   </span>
                 )}
@@ -260,13 +260,13 @@ export function Navbar() {
               <button
                 onClick={() => setCartOpen(true)}
                 aria-label="Open bag"
-                className="btn-cute-shine relative h-9 sm:h-10 px-2.5 sm:px-4 rounded-full bg-gradient-to-b from-[#FAF3E7] via-[#E8DCC6] to-[#D4C0A1] text-[#0C0709] font-bold flex items-center gap-1.5 shadow-[0_8px_24px_rgba(232,220,198,0.22)] active:scale-95 transition-transform cursor-pointer"
+                className="btn-cute-shine relative h-8 sm:h-10 px-2 sm:px-4 rounded-full bg-gradient-to-b from-[#FAF3E7] via-[#E8DCC6] to-[#D4C0A1] text-[#0C0709] font-bold flex items-center gap-1 sm:gap-1.5 shadow-[0_8px_24px_rgba(232,220,198,0.22)] active:scale-95 transition-transform cursor-pointer"
               >
                 <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-wider font-extrabold">
                   Bag
                 </span>
-                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#722F37] text-[#E8DCC6] font-mono text-[10px] font-bold flex items-center justify-center">
+                <span className="min-w-[16px] sm:min-w-[18px] h-[16px] sm:h-[18px] px-1 rounded-full bg-[#722F37] text-[#E8DCC6] font-mono text-[9.5px] sm:text-[10px] font-bold flex items-center justify-center">
                   {cartCount}
                 </span>
               </button>

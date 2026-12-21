@@ -58,26 +58,38 @@ const CHAPTERS = [
 const ORBITAL_PILLARS = [
   {
     id: "handcraft",
+    num: "01",
     badge: "HANDCRAFT",
     title: "Pure Braj Embroidery",
+    image: "/images/products/kundan-shahi-poshak.jpg",
+    tagline: "Temple Zardozi, Kundan & Fine Gota Patti",
     goodAt: "Janmashtami, Sharad Purnima, Radhashtami & daily darshan",
     output: "Zari, kundan, and resham handwork crafted by devoted artisans",
+    specs: ["Katan Silk Base", "Kundan Borders", "Artisan Stitched"],
     icon: Crown,
   },
   {
     id: "led",
+    num: "02",
     badge: "LED HALO",
     title: "Luminous Evening Aarti",
+    image: "/images/products/jyoti-mahatsav-led-poshak.jpg",
+    tagline: "Concealed Micro-LED Sanctuary Illumination",
     goodAt: "Diwali, evening shringar, temple celebrations & jhankis",
     output: "Concealed low-voltage micro-LED border safe for daily handling",
+    specs: ["Warm White Micro-LED", "Safe Hidden Wiring", "Sandhya Aarti Glow"],
     icon: Sparkles,
   },
   {
     id: "custom",
+    num: "03",
     badge: "CUSTOM FIT",
     title: "1–6 No. & Yugal Sizing",
+    image: "/images/products/radha-krishna-yugal-poshak.jpg",
+    tagline: "Tailored Proportion for Every Thakurji Form",
     goodAt: "Laddu Gopal (1–6 No.) & custom temple Vigraha pairs",
     output: "Exact measurements confirmed directly with Shaurya on WhatsApp",
+    specs: ["1 to 6 No. Sizes", "Matching Pagdi/Patka", "Velvet Seva Box"],
     icon: PackageCheck,
   },
 ];
@@ -188,109 +200,188 @@ export function ShowcaseSections() {
         </div>
       </section>
 
-      {/* 2. Interactive 3-Pillar Orbital Showcase */}
-      <section className="relative overflow-hidden bg-[radial-gradient(circle_at_50%_40%,rgba(114,47,55,0.45)_0%,#160C10_55%,#0C0709_100%)] text-[#E8DCC6] py-16 sm:py-24 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-5 text-center lg:text-left">
-            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#B7A89A]">
-              Why Devotees Choose Braj Poshak ✦
-            </p>
-            <h2 className="font-display font-bold text-3xl sm:text-5xl leading-[1.02] mt-1">
-              Woven With Sacred Devotion.
-            </h2>
-            <p className="mt-3 text-sm sm:text-base text-[#B7A89A] max-w-md mx-auto lg:mx-0">
-              Tap each pillar below to inspect how our artisans craft heirloom attire for home altars and temples.
-            </p>
+      {/* 2. Upgraded Flagship Craftsmanship Explorer & Glass Bento Stage */}
+      <section className="relative overflow-hidden bg-[radial-gradient(ellipse_85%_65%_at_65%_30%,rgba(114,47,55,0.42)_0%,#140A0E_52%,#0C0709_100%)] text-[#E8DCC6] py-16 sm:py-24 px-4 sm:px-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 left-1/4 w-96 h-96 rounded-full bg-[#B7A89A]/10 blur-[120px]"
+        />
 
-            <div className="mt-6 flex flex-wrap justify-center lg:justify-start gap-2">
-              {ORBITAL_PILLARS.map((p, idx) => (
-                <button
-                  key={p.id}
-                  onClick={() => setActivePillar(idx)}
-                  className={`px-4 py-2.5 rounded-full font-mono text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
-                    activePillar === idx
-                      ? "bg-[#E8DCC6] text-[#0C0709] shadow-lg"
-                      : "glass-obsidian text-[#B7A89A] hover:text-[#E8DCC6]"
-                  }`}
-                >
-                  {p.badge}
-                </button>
-              ))}
-            </div>
-
-            <div className="mt-6 flex justify-center lg:justify-start">
-              <ShaderActionButton
-                variant="cream"
-                useWebGL
-                href={`https://wa.me/${settings.whatsappNumber.replace(
-                  /\D/g,
-                  ""
-                )}?text=${encodeURIComponent(
-                  "Jai Shri Krishna! I want a custom Thakurji Poshak or Yugal Sarkar set from Braj Poshak 🪷"
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="h-12 px-6 text-sm font-bold"
-              >
-                <span>Request Custom Seva Set</span>
-                <ArrowRight className="w-4 h-4" />
-              </ShaderActionButton>
-            </div>
-          </div>
-
-          {/* Centerpiece Spinning Orb + Floating Glass Detail Card */}
-          <div className="lg:col-span-7 flex flex-col items-center relative">
-            <div className="relative w-72 h-72 sm:w-96 sm:h-96 flex items-center justify-center">
-              <div className="animate-halo-breathe absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(232,220,198,0.22),rgba(114,47,55,0.28),transparent_70%)]" />
-              <div className="absolute inset-4 rounded-full border border-[#B7A89A]/40 animate-spin-slow" />
-              <div className="absolute inset-8 rounded-full border border-dashed border-[#722F37]/65 animate-spin-reverse-slow" />
-              <div className="absolute inset-11 rounded-full refractive-ring opacity-85 animate-spin-slow" />
-
-              <div className="w-44 h-44 sm:w-56 sm:h-56 rounded-full bg-gradient-to-tr from-[#0C0709] via-[#722F37] to-[#B7A89A]/45 border border-[#E8DCC6]/40 shadow-[0_0_55px_rgba(232,220,198,0.16)] flex items-center justify-center relative">
-                <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-full border border-dashed border-[#E8DCC6]/45 flex items-center justify-center">
-                  <Sparkles className="w-8 h-8 text-[#E8DCC6] animate-cute-heartbeat" />
-                </div>
+        <div className="relative z-10 max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            {/* LEFT: Interactive Vertical Craft Switcher Cards */}
+            <div className="lg:col-span-5 space-y-6">
+              <div className="text-center lg:text-left">
+                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-latte font-mono text-[10px] uppercase tracking-[0.22em] text-[#E8DCC6] mb-3">
+                  <Sparkles className="w-3 h-3 text-[#E8DCC6]" />
+                  <span>Atelier Architecture • Braj Poshak</span>
+                </span>
+                <h2 className="font-display font-bold text-3xl sm:text-5xl leading-[1.0] text-[#FAF3E7]">
+                  Woven With{" "}
+                  <span className="italic bg-gradient-to-r from-[#FAF3E7] to-[#B7A89A] bg-clip-text text-transparent">
+                    Sacred Devotion.
+                  </span>
+                </h2>
+                <p className="mt-2.5 text-xs sm:text-sm text-[#B7A89A] leading-relaxed max-w-md mx-auto lg:mx-0">
+                  Select a craft pillar to inspect close-up studio details, fabrics, and tailoring standards.
+                </p>
               </div>
 
+              <div className="space-y-2.5">
+                {ORBITAL_PILLARS.map((p, idx) => {
+                  const isActive = activePillar === idx;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setActivePillar(idx)}
+                      className={`relative w-full text-left rounded-2xl p-3.5 sm:p-4 border transition-all cursor-pointer overflow-hidden ${
+                        isActive
+                          ? "glass-burgundy border-[#E8DCC6]/55 shadow-[0_14px_38px_rgba(0,0,0,0.55)]"
+                          : "glass-obsidian border-[#B7A89A]/18 opacity-80 hover:opacity-100 hover:border-[#B7A89A]/40"
+                      }`}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="showcaseActiveAccent"
+                          transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                          className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-gradient-to-b from-[#FAF3E7] to-[#B7A89A]"
+                        />
+                      )}
+                      <div className="flex items-center gap-3 pl-1">
+                        <span
+                          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                            isActive
+                              ? "bg-[#FAF3E7] text-[#0C0709]"
+                              : "bg-[#722F37]/45 text-[#E8DCC6] border border-[#B7A89A]/25"
+                          }`}
+                        >
+                          <p.icon className="w-4 h-4" />
+                        </span>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#B7A89A]">
+                              {p.num} • {p.badge}
+                            </span>
+                          </div>
+                          <p className="font-serif text-base sm:text-lg font-bold text-[#FAF3E7] truncate">
+                            {p.title}
+                          </p>
+                          <p className="text-[11px] text-[#B7A89A] truncate">
+                            {p.tagline}
+                          </p>
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* RIGHT: Separated Visual Photo Stage + Frosted Glass Detail Bento (Zero Ugly Overlap!) */}
+            <div className="lg:col-span-7">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={currentPillar.id}
-                  initial={{ opacity: 0, y: 14, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -10, scale: 0.96 }}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.28 }}
-                  className="absolute -bottom-3 sm:bottom-4 inset-x-1 sm:inset-x-8 glass-burgundy rounded-3xl p-4 sm:p-5 shadow-2xl"
+                  className="glass-burgundy rounded-[28px] sm:rounded-[32px] p-3.5 sm:p-5 space-y-4 shadow-[0_28px_80px_rgba(0,0,0,0.68)]"
                 >
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-9 h-9 rounded-2xl bg-[#E8DCC6] text-[#0C0709] flex items-center justify-center shrink-0">
-                      <currentPillar.icon className="w-4 h-4" />
-                    </span>
-                    <div>
-                      <p className="font-mono text-[9px] font-bold uppercase tracking-widest text-[#B7A89A]">
-                        {currentPillar.badge}
-                      </p>
-                      <h3 className="font-serif text-base sm:text-lg font-bold text-[#E8DCC6]">
-                        {currentPillar.title}
-                      </h3>
+                  {/* Close-up Craft Visual Window */}
+                  <div className="relative aspect-[16/10] sm:aspect-[16/9] rounded-[20px] sm:rounded-[24px] overflow-hidden bg-[#0C0709] border border-[#E8DCC6]/20">
+                    <img
+                      src={currentPillar.image}
+                      alt={currentPillar.title}
+                      className="w-full h-full object-cover"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0C0709]/85 via-transparent to-[#0C0709]/35"
+                    />
+
+                    {/* LED Halo Twinkles when LED pillar is selected */}
+                    {currentPillar.id === "led" && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-4 flex items-end justify-around"
+                      >
+                        {[0, 0.25, 0.5, 0.75, 1].map((d, idx) => (
+                          <span
+                            key={idx}
+                            style={{ animationDelay: `${d}s` }}
+                            className="animate-twinkle w-2.5 h-2.5 rounded-full bg-[#FAF3E7] shadow-[0_0_12px_#E8DCC6]"
+                          />
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Top Floating Glass Badges */}
+                    <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
+                      <span className="px-3 py-1 rounded-full bg-[#0C0709]/70 backdrop-blur-xl border border-[#E8DCC6]/25 font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#FAF3E7]">
+                        {currentPillar.num} • {currentPillar.badge}
+                      </span>
+                      <span className="px-3 py-1 rounded-full bg-[#722F37]/85 backdrop-blur-xl border border-[#E8DCC6]/25 font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#FAF3E7]">
+                        Vrindavan Standard
+                      </span>
+                    </div>
+
+                    {/* Subtle Craft Specs Bar on Bottom Edge */}
+                    <div className="absolute bottom-3 inset-x-3 flex flex-wrap gap-1.5">
+                      {currentPillar.specs.map((spec) => (
+                        <span
+                          key={spec}
+                          className="px-2.5 py-1 rounded-full bg-[#0C0709]/75 backdrop-blur-md border border-[#B7A89A]/30 font-mono text-[9px] font-semibold uppercase tracking-wider text-[#E8DCC6]"
+                        >
+                          ✦ {spec}
+                        </span>
+                      ))}
                     </div>
                   </div>
-                  <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                    <div className="bg-[#0C0709]/80 rounded-xl p-2.5 border border-[#B7A89A]/20">
-                      <span className="font-mono text-[9px] font-bold uppercase text-[#B7A89A] block">
-                        IDEAL FOR
+
+                  {/* Structured Glass Details Grid (Cleanly Below Visual!) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="rounded-2xl bg-[#0C0709]/78 backdrop-blur-md p-3.5 border border-[#B7A89A]/22">
+                      <span className="font-mono text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#B7A89A] block mb-1">
+                        IDEAL OCCASIONS
                       </span>
-                      <span className="text-[#E8DCC6]">
+                      <p className="text-xs sm:text-sm text-[#FAF3E7] leading-relaxed">
                         {currentPillar.goodAt}
-                      </span>
+                      </p>
                     </div>
-                    <div className="bg-[#0C0709]/80 rounded-xl p-2.5 border border-[#B7A89A]/20">
-                      <span className="font-mono text-[9px] font-bold uppercase text-[#B7A89A] block">
-                        PROMISE
+
+                    <div className="rounded-2xl bg-[#0C0709]/78 backdrop-blur-md p-3.5 border border-[#B7A89A]/22">
+                      <span className="font-mono text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#B7A89A] block mb-1">
+                        ATELIER PROMISE
                       </span>
-                      <span className="text-[#E8DCC6]">
+                      <p className="text-xs sm:text-sm text-[#FAF3E7] leading-relaxed">
                         {currentPillar.output}
-                      </span>
+                      </p>
                     </div>
+                  </div>
+
+                  {/* Integrated WebGL Action CTA */}
+                  <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <p className="font-mono text-[10px] text-[#B7A89A] text-center sm:text-left">
+                      Need custom sizing or color matching for this craft?
+                    </p>
+                    <ShaderActionButton
+                      variant="cream"
+                      useWebGL
+                      href={`https://wa.me/${settings.whatsappNumber.replace(
+                        /\D/g,
+                        ""
+                      )}?text=${encodeURIComponent(
+                        `Jai Shri Krishna! I would like a custom ${currentPillar.title} poshak set from Braj Poshak 🪷`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="h-11 px-5 text-xs font-extrabold shrink-0"
+                    >
+                      <span>Request Custom Seva Set</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </ShaderActionButton>
                   </div>
                 </motion.div>
               </AnimatePresence>
