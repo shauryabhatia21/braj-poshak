@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.env*.local
+.env
+data/
+public/uploads/
+tsconfig.tsbuildinfo
+*.log
+.firebase/

@@ -1,0 +1,493 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  Check,
+  Heart,
+  MessageCircle,
+  RotateCcw,
+  ShoppingBag,
+  SlidersHorizontal,
+  Sparkles,
+  Star,
+} from "lucide-react";
+import { useStore } from "./StoreProvider";
+import { formatPrice, getSavingsPercent } from "@/lib/format";
+import { CategoryId, Product } from "@/lib/types";
+
+type SortOption =
+  | "featured"
+  | "best-selling"
+  | "title-asc"
+  | "title-desc"
+  | "price-asc"
+  | "price-desc"
+  | "newest";
+
+type AvailabilityFilter = "all" | "in-stock" | "sold-out";
+
+const CATEGORY_TABS: { id: CategoryId; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "premium", label: "Premium Silk" },
+  { id: "lights", label: "LED Aarti" },
+  { id: "simple", label: "Nitya Seva" },
+  { id: "shringar", label: "Mukut & Shringar" },
+  { id: "seva", label: "Singhasan & Seva" },
+];
+
+export function CatalogSection() {
+  const {
+    products,
+    activeCategory,
+    setActiveCategory,
+    bestSellersOnly,
+    setBestSellersOnly,
+  } = useStore();
+
+  const [showFilters, setShowFilters] = useState(false);
+  const [availability, setAvailability] = useState<AvailabilityFilter>("all");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [sortBy, setSortBy] = useState<SortOption>("featured");
+
+  const filteredProducts = useMemo(() => {
+    let list = [...products];
+
+    if (bestSellersOnly) {
+      list = list.filter((p) => p.isBestSeller);
+    }
+    if (activeCategory !== "all") {
+      list = list.filter((p) => p.category === activeCategory);
+    }
+    if (availability === "in-stock") {
+      list = list.filter((p) => p.inStock);
+    } else if (availability === "sold-out") {
+      list = list.filter((p) => !p.inStock);
+    }
+
+    const minNum = minPrice ? Number(minPrice) : null;
+    const maxNum = maxPrice ? Number(maxPrice) : null;
+    if (minNum !== null && Number.isFinite(minNum)) {
+      list = list.filter((p) => p.price !== null && p.price >= minNum);
+    }
+    if (maxNum !== null && Number.isFinite(maxNum)) {
+      list = list.filter((p) => p.price !== null && p.price <= maxNum);
+    }
+
+    switch (sortBy) {
+      case "best-selling":
+        list.sort((a, b) => Number(b.isBestSeller) - Number(a.isBestSeller));
+        break;
+      case "title-asc":
+        list.sort((a, b) => a.name.localeCompare(b.name));
+        break;
+      case "title-desc":
+        list.sort((a, b) => b.name.localeCompare(a.name));
+        break;
+      case "price-asc":
+        list.sort(
+          (a, b) =>
+            (a.price ?? Number.MAX_SAFE_INTEGER) -
+            (b.price ?? Number.MAX_SAFE_INTEGER)
+        );
+        break;
+      case "price-desc":
+        list.sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
+        break;
+      case "newest":
+        list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+        break;
+      default:
+        break;
+    }
+
+    return list;
+  }, [
+    products,
+    activeCategory,
+    bestSellersOnly,
+    availability,
+    minPrice,
+    maxPrice,
+    sortBy,
+  ]);
+
+  const resetFilters = () => {
+    setActiveCategory("all");
+    setBestSellersOnly(false);
+    setAvailability("all");
+    setMinPrice("");
+    setMaxPrice("");
+    setSortBy("featured");
+  };
+
+  return (
+    <section
+      id="catalog"
+      className="w-full overflow-hidden bg-[linear-gradient(180deg,#0C0709_0%,#160C10_50%,#0C0709_100%)] py-12 sm:py-20 px-3 sm:px-6 text-[#E8DCC6]"
+    >
+      <div className="max-w-7xl mx-auto min-w-0">
+        {/* Heading + Filter Toggle */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-[#B7A89A]">
+              {bestSellersOnly ? "Patron Favorites ✦" : "Sacred Collection ✦"}
+            </p>
+            <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#E8DCC6] leading-tight mt-0.5">
+              {bestSellersOnly
+                ? "Best Selling Poshaks"
+                : "Thakurji Poshak Gallery"}
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setShowFilters((s) => !s)}
+              className={`h-10 px-4 rounded-full font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer ${
+                showFilters
+                  ? "bg-[#E8DCC6] text-[#0C0709]"
+                  : "glass-burgundy text-[#E8DCC6]"
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>Filter &amp; Sort</span>
+            </button>
+
+            <span className="font-mono text-xs text-[#B7A89A] px-2">
+              {filteredProducts.length} items
+            </span>
+          </div>
+        </div>
+
+        {/* Category Filter Tabs */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-4">
+          {CATEGORY_TABS.map((tab) => {
+            const active = !bestSellersOnly && activeCategory === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => {
+                  setBestSellersOnly(false);
+                  setActiveCategory(tab.id);
+                }}
+                className={`shrink-0 h-10 px-4 rounded-full font-mono text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                  active
+                    ? "bg-[#E8DCC6] text-[#0C0709] shadow-lg"
+                    : "glass-obsidian text-[#B7A89A] hover:text-[#E8DCC6] hover:border-[#E8DCC6]/40"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+          <button
+            onClick={() => setBestSellersOnly(!bestSellersOnly)}
+            className={`shrink-0 h-10 px-4 rounded-full font-mono text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
+              bestSellersOnly
+                ? "bg-[#E8DCC6] text-[#0C0709] shadow-lg"
+                : "glass-obsidian text-[#B7A89A]"
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Best Sellers</span>
+          </button>
+        </div>
+
+        {/* Expandable Facets Panel */}
+        <AnimatePresence>
+          {showFilters && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              className="overflow-hidden mb-6"
+            >
+              <div className="glass-burgundy rounded-3xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#B7A89A] mb-1.5">
+                    Availability
+                  </label>
+                  <select
+                    value={availability}
+                    onChange={(e) =>
+                      setAvailability(e.target.value as AvailabilityFilter)
+                    }
+                    className="w-full h-10 px-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 text-sm text-[#E8DCC6]"
+                  >
+                    <option value="all">All Products</option>
+                    <option value="in-stock">In Stock</option>
+                    <option value="sold-out">Sold Out</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#B7A89A] mb-1.5">
+                    Price From (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="Min ₹"
+                    value={minPrice}
+                    onChange={(e) => setMinPrice(e.target.value)}
+                    className="w-full h-10 px-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 text-sm text-[#E8DCC6] placeholder:text-[#B7A89A]/60"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#B7A89A] mb-1.5">
+                    Price To (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="Max ₹"
+                    value={maxPrice}
+                    onChange={(e) => setMaxPrice(e.target.value)}
+                    className="w-full h-10 px-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 text-sm text-[#E8DCC6] placeholder:text-[#B7A89A]/60"
+                  />
+                </div>
+
+                <div className="flex items-end gap-2">
+                  <div className="flex-1">
+                    <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#B7A89A] mb-1.5">
+                      Sort By
+                    </label>
+                    <select
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value as SortOption)}
+                      className="w-full h-10 px-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 text-sm text-[#E8DCC6]"
+                    >
+                      <option value="featured">Featured</option>
+                      <option value="best-selling">Best Selling</option>
+                      <option value="title-asc">Alphabetically, A-Z</option>
+                      <option value="title-desc">Alphabetically, Z-A</option>
+                      <option value="price-asc">Price: Low to High</option>
+                      <option value="price-desc">Price: High to Low</option>
+                      <option value="newest">Date: New to Old</option>
+                    </select>
+                  </div>
+                  <button
+                    onClick={resetFilters}
+                    title="Reset filters"
+                    className="h-10 w-10 rounded-xl bg-[#E8DCC6] text-[#0C0709] flex items-center justify-center cursor-pointer"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Product Grid: 2 Columns on Mobile, 3-4 on Tablet/Desktop */}
+        {filteredProducts.length === 0 ? (
+          <div className="glass-burgundy rounded-3xl p-10 text-center">
+            <p className="font-serif text-xl">
+              No matching Thakurji poshaks found.
+            </p>
+            <button
+              onClick={resetFilters}
+              className="mt-4 px-5 py-2.5 rounded-full bg-[#E8DCC6] text-[#0C0709] font-mono font-bold text-xs uppercase tracking-wider cursor-pointer"
+            >
+              Reset Filters
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-5">
+            {filteredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function ProductCard({ product }: { product: Product }) {
+  const {
+    setActiveProduct,
+    addToCart,
+    buySingleOnWhatsApp,
+    wishlistIds,
+    toggleWishlist,
+  } = useStore();
+
+  const [selectedVariant, setSelectedVariant] = useState(
+    product.variants[0] || "3 No. (7-8 in)"
+  );
+  const wished = wishlistIds.includes(product.id);
+  const savings = getSavingsPercent(product.price, product.compareAtPrice);
+  const avgRating =
+    product.reviews.length > 0
+      ? (
+          product.reviews.reduce((a, r) => a + r.rating, 0) /
+          product.reviews.length
+        ).toFixed(1)
+      : null;
+
+  return (
+    <motion.article
+      whileHover={{ y: -4 }}
+      transition={{ duration: 0.22 }}
+      className="group glass-burgundy rounded-[22px] sm:rounded-3xl overflow-hidden flex flex-col justify-between shadow-[0_14px_34px_rgba(0,0,0,0.45)] hover:border-[#E8DCC6]/55 transition-colors duration-200"
+    >
+      {/* 4:5 Image Frame */}
+      <div className="relative aspect-[4/5] bg-[#0C0709] overflow-hidden">
+        <button
+          onClick={() => setActiveProduct(product)}
+          className="w-full h-full block cursor-pointer"
+        >
+          <img
+            src={product.images[0] || "/images/placeholders/poshak-default.svg"}
+            alt={product.name}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+        </button>
+
+        {/* Subtle Twinkle Indicator for LED Poshaks */}
+        {product.category === "lights" && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-3 bottom-2 flex justify-around"
+          >
+            {[0, 0.3, 0.6, 0.9].map((delay, i) => (
+              <span
+                key={i}
+                style={{ animationDelay: `${delay}s` }}
+                className="animate-twinkle w-2 h-2 rounded-full bg-[#E8DCC6] shadow-[0_0_8px_#E8DCC6]"
+              />
+            ))}
+          </div>
+        )}
+
+        {/* Badges */}
+        <div className="absolute top-2.5 left-2.5 flex flex-col gap-1">
+          {!product.inStock && (
+            <span className="px-2 py-0.5 rounded-full bg-[#0C0709]/75 backdrop-blur-md border border-[#B7A89A]/40 text-[#E8DCC6] font-mono text-[9px] font-bold uppercase tracking-wider">
+              Sold Out
+            </span>
+          )}
+          {product.inStock && product.badge && (
+            <span className="px-2.5 py-0.5 rounded-full bg-[#FAF3E7]/90 backdrop-blur-md text-[#0C0709] font-mono text-[9px] font-extrabold uppercase tracking-wider shadow">
+              {product.badge}
+            </span>
+          )}
+          {savings && (
+            <span className="px-2 py-0.5 rounded-full bg-[#722F37]/88 backdrop-blur-md border border-[#E8DCC6]/40 text-[#E8DCC6] font-mono text-[9px] font-bold uppercase">
+              {savings}% OFF
+            </span>
+          )}
+        </div>
+
+        {/* Wishlist Heart */}
+        <button
+          aria-label="Save to wishlist"
+          onClick={() => toggleWishlist(product.id)}
+          className="absolute top-2 right-2 w-9 h-9 rounded-full bg-[#0C0709]/60 backdrop-blur-md border border-[#B7A89A]/45 flex items-center justify-center text-[#E8DCC6] active:scale-90 transition-transform cursor-pointer shadow-md"
+        >
+          <Heart className={`w-4 h-4 ${wished ? "fill-[#E8DCC6]" : ""}`} />
+        </button>
+      </div>
+
+      {/* Card Body */}
+      <div className="p-2.5 sm:p-4 flex-1 flex flex-col justify-between gap-2.5">
+        <div>
+          <div className="flex items-center justify-between gap-1 font-mono text-[10px] uppercase tracking-wider text-[#B7A89A]">
+            <span>{product.category}</span>
+            {avgRating && (
+              <span className="flex items-center gap-0.5 text-[#E8DCC6]">
+                <Star className="w-3 h-3 fill-[#E8DCC6]" />
+                {avgRating}
+              </span>
+            )}
+          </div>
+
+          <button
+            onClick={() => setActiveProduct(product)}
+            className="mt-1 text-left w-full cursor-pointer"
+          >
+            <h3 className="font-serif text-sm sm:text-base font-bold text-[#E8DCC6] line-clamp-2 leading-snug group-hover:underline">
+              {product.name}
+            </h3>
+          </button>
+
+          {/* Variant / Size Pills */}
+          {product.variants.length > 0 && (
+            <div className="mt-2 flex items-center gap-1 overflow-x-auto no-scrollbar">
+              {product.variants.slice(0, 3).map((variant) => {
+                const isSel = selectedVariant === variant;
+                return (
+                  <button
+                    key={variant}
+                    onClick={() => setSelectedVariant(variant)}
+                    className={`shrink-0 px-2 py-0.5 rounded-full font-mono text-[9px] sm:text-[10px] border transition-all cursor-pointer ${
+                      isSel
+                        ? "bg-[#E8DCC6] border-[#E8DCC6] text-[#0C0709] font-bold"
+                        : "bg-[#0C0709]/60 border-[#B7A89A]/30 text-[#B7A89A]"
+                    }`}
+                  >
+                    {isSel && <Check className="w-2.5 h-2.5 inline mr-0.5" />}
+                    {variant}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Price Pill */}
+          <div className="mt-2.5 flex items-center gap-1.5 sm:gap-2 flex-wrap">
+            {product.price !== null ? (
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#E8DCC6] text-[#0C0709] font-mono text-xs sm:text-sm font-extrabold shadow-sm">
+                {formatPrice(product.price)}
+              </span>
+            ) : (
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#722F37]/50 border border-[#B7A89A]/35 text-[#E8DCC6] font-mono text-[11px] font-medium italic">
+                {formatPrice(product.price)}
+              </span>
+            )}
+            {product.price !== null &&
+              product.compareAtPrice !== null &&
+              product.compareAtPrice > product.price && (
+                <>
+                  <span className="font-mono text-[11px] line-through text-[#B7A89A]/70">
+                    {formatPrice(product.compareAtPrice)}
+                  </span>
+                  {savings && (
+                    <span className="px-2 py-0.5 rounded-full bg-[#722F37]/60 text-[#E8DCC6] font-mono text-[10px] font-bold">
+                      {savings}% OFF
+                    </span>
+                  )}
+                </>
+              )}
+          </div>
+        </div>
+
+        {/* Thumb-Friendly Dual Bottom CTAs */}
+        <div className="grid grid-cols-2 gap-1.5 pt-1">
+          <motion.button
+            whileTap={{ scale: 0.94 }}
+            disabled={!product.inStock}
+            onClick={() => addToCart(product, selectedVariant, 1)}
+            className="btn-cute-shine h-10 rounded-xl glass-latte text-[#E8DCC6] text-[11px] font-bold flex items-center justify-center gap-1 disabled:opacity-40 transition-all cursor-pointer"
+          >
+            <ShoppingBag className="w-3.5 h-3.5" />
+            <span>Cart</span>
+          </motion.button>
+
+          <motion.button
+            whileTap={{ scale: 0.94 }}
+            disabled={!product.inStock}
+            onClick={() => buySingleOnWhatsApp(product, selectedVariant, 1)}
+            className="btn-cute-shine h-10 rounded-xl bg-gradient-to-r from-[#FAF3E7] via-[#E8DCC6] to-[#D6C5A9] text-[#0C0709] text-[11px] font-extrabold flex items-center justify-center gap-1.5 disabled:opacity-40 shadow transition-all cursor-pointer"
+          >
+            <MessageCircle className="w-3.5 h-3.5" />
+            <span>Buy Now</span>
+          </motion.button>
+        </div>
+      </div>
+    </motion.article>
+  );
+}

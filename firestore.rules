@@ -1,0 +1,74 @@
+rules_version = '2';
+
+// ===============================================================
+// Braj Poshak by Shaurya Bhatia — Firestore Security Rules
+// ===============================================================
+//
+// All reads and writes run server-side through authenticated
+// Next.js Route Handlers using the Firebase Service Account.
+// Direct browser/client SDK access is strictly denied by default.
+//
+// Collection: store
+// Document ID: catalog
+// Fields:
+//   - seedVersion: number (positive integer)
+//   - products: list<map> (<= 500 items)
+//   - coupons: list<map> (<= 200 items)
+//   - settings: map
+//
+// Collection: media
+// Document ID: {mediaId}
+// Fields:
+//   - mimeType: string (<= 64 chars)
+//   - dataBase64: string (<= 980000 chars)
+//   - createdAt: string (ISO-8601)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidCatalogPayload(data) {
+      return hasOnlyAllowedFields(['seedVersion', 'products', 'coupons', 'settings']) &&
+        hasRequiredFields(['products', 'coupons', 'settings']) &&
+        data.products is list && data.products.size() <= 500 &&
+        data.coupons is list && data.coupons.size() <= 200 &&
+        data.settings is map;
+    }
+
+    function isValidMediaPayload(data) {
+      return hasOnlyAllowedFields(['mimeType', 'dataBase64', 'createdAt']) &&
+        hasRequiredFields(['mimeType', 'dataBase64', 'createdAt']) &&
+        data.mimeType is string && data.mimeType.size() <= 64 &&
+        data.dataBase64 is string && data.dataBase64.size() <= 980000 &&
+        data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    match /store/{docId} {
+      allow read: if false;
+      allow create, update: if false && isValidCatalogPayload(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /media/{mediaId} {
+      allow read: if false;
+      allow create, update: if false && isValidMediaPayload(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /subscribers/{subscriberId} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
