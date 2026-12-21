@@ -156,7 +156,7 @@ export function Navbar() {
                 href="#top"
                 className="hidden lg:flex items-center gap-2.5 pl-1 pr-2 group shrink-0"
               >
-                <div className="relative w-10 h-10 rounded-full p-[1.5px] bg-gradient-to-tr from-[#722F37] via-[#E8DCC6] to-[#B7A89A] shadow-lg group-hover:scale-105 transition-transform">
+                <div className="relative w-10 h-10 rounded-full p-[1.5px] bg-gradient-to-tr from-[#722F37] via-[#F3C78A] to-[#B7A89A] shadow-lg group-hover:scale-105 transition-transform">
                   <img
                     src="/images/logo.jpg"
                     alt="Braj Poshak"
@@ -164,22 +164,23 @@ export function Navbar() {
                   />
                 </div>
                 <div className="flex flex-col leading-none">
-                  <span className="font-royal text-[17px] xl:text-[19px] font-bold tracking-[0.07em] uppercase bg-gradient-to-r from-[#FAF3E7] via-[#E8DCC6] to-[#B7A89A] bg-clip-text text-transparent">
-                    {settings.brandName}
+                  <span className="font-display text-[20px] xl:text-[22px] font-bold tracking-tight whitespace-nowrap">
+                    <span className="text-[#FFF8EC]">Braj </span>
+                    <span className="italic text-[#F3C78A]">Poshak</span>
                   </span>
-                  <span className="font-mono text-[8.5px] font-semibold tracking-[0.22em] uppercase text-[#B7A89A] mt-0.5">
+                  <span className="font-sans text-[8.5px] font-semibold tracking-[0.22em] uppercase text-[#B7A89A] mt-0.5">
                     {settings.ownerLine}
                   </span>
                 </div>
               </a>
             </div>
 
-            {/* CENTER: Mobile Centered Brand Wordmark (never truncated) */}
+            {/* CENTER: Mobile Centered Brand Wordmark (2-shade, never truncated) */}
             <a
               href="#top"
               className="flex lg:hidden items-center gap-1.5 sm:gap-2 group shrink-0"
             >
-              <div className="relative w-7 h-7 sm:w-8 sm:h-8 rounded-full p-[1.5px] bg-gradient-to-tr from-[#722F37] via-[#E8DCC6] to-[#B7A89A] shadow-md shrink-0">
+              <div className="relative w-7 h-7 sm:w-8 sm:h-8 rounded-full p-[1.5px] bg-gradient-to-tr from-[#722F37] via-[#F3C78A] to-[#B7A89A] shadow-md shrink-0">
                 <img
                   src="/images/logo.jpg"
                   alt="Braj Poshak logo"
@@ -187,10 +188,11 @@ export function Navbar() {
                 />
               </div>
               <div className="flex flex-col leading-none">
-                <span className="font-royal text-[12.5px] min-[380px]:text-[14px] sm:text-[17px] font-bold tracking-[0.03em] sm:tracking-[0.06em] uppercase whitespace-nowrap bg-gradient-to-r from-[#FAF3E7] via-[#E8DCC6] to-[#B7A89A] bg-clip-text text-transparent">
-                  {settings.brandName}
+                <span className="font-display text-[15px] min-[380px]:text-[17px] sm:text-[20px] font-bold tracking-tight whitespace-nowrap">
+                  <span className="text-[#FFF8EC]">Braj </span>
+                  <span className="italic text-[#F3C78A]">Poshak</span>
                 </span>
-                <span className="font-mono text-[6.5px] min-[380px]:text-[7.5px] sm:text-[8px] font-semibold tracking-[0.12em] sm:tracking-[0.18em] uppercase whitespace-nowrap text-[#B7A89A] mt-0.5">
+                <span className="font-sans text-[6.5px] min-[380px]:text-[7.5px] sm:text-[8px] font-semibold tracking-[0.14em] sm:tracking-[0.18em] uppercase whitespace-nowrap text-[#B7A89A] mt-0.5">
                   {settings.ownerLine}
                 </span>
               </div>
@@ -306,10 +308,11 @@ export function Navbar() {
                           className="w-11 h-11 rounded-full border border-[#B7A89A]/50 object-cover"
                         />
                         <div>
-                          <p className="font-royal text-base font-bold tracking-[0.07em] uppercase text-[#FAF3E7]">
-                            {settings.brandName}
+                          <p className="font-display text-xl font-bold tracking-tight">
+                            <span className="text-[#FFF8EC]">Braj </span>
+                            <span className="italic text-[#F3C78A]">Poshak</span>
                           </p>
-                          <p className="font-mono text-[9px] font-semibold uppercase tracking-widest text-[#B7A89A] mt-0.5">
+                          <p className="font-sans text-[9px] font-semibold uppercase tracking-widest text-[#B7A89A] mt-0.5">
                             {settings.ownerLine}
                           </p>
                         </div>

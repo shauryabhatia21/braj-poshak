@@ -146,8 +146,9 @@ export function ShowcaseSections() {
               <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#722F37]/10 border border-[#722F37]/20 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#722F37] mb-2">
                 Studio Seva • Four Devotional Steps
               </span>
-              <h2 className="font-display font-bold text-3xl sm:text-5xl text-[#0C0709] mt-0.5 leading-tight">
-                How Every Poshak Is Crafted
+              <h2 className="font-display font-bold text-3xl sm:text-5xl mt-0.5 leading-tight">
+                <span className="text-[#0C0709]">How Every Poshak </span>
+                <span className="italic text-[#722F37]">Is Crafted</span>
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-[#4E1D24] max-w-sm leading-relaxed">
@@ -226,9 +227,9 @@ export function ShowcaseSections() {
                   <Sparkles className="w-3 h-3 text-[#E8DCC6]" />
                   <span>Atelier Architecture • Braj Poshak</span>
                 </span>
-                <h2 className="font-display font-bold text-3xl sm:text-5xl leading-[1.0] text-[#FAF3E7]">
-                  Woven With{" "}
-                  <span className="italic bg-gradient-to-r from-[#FAF3E7] to-[#B7A89A] bg-clip-text text-transparent">
+                <h2 className="font-display font-bold text-3xl sm:text-5xl leading-[1.0]">
+                  <span className="text-[#FFF8EC]">Woven With </span>
+                  <span className="italic text-two-shade-gold animate-gold-shimmer">
                     Sacred Devotion.
                   </span>
                 </h2>
@@ -416,8 +417,12 @@ export function ShowcaseSections() {
                   <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#B7A89A]">
                     ABOUT THE STUDIO
                   </p>
-                  <h2 className="font-royal text-base sm:text-lg font-bold tracking-[0.05em] uppercase text-[#FAF3E7]">
-                    Braj Poshak by Shaurya Bhatia
+                  <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight">
+                    <span className="text-[#FFF8EC]">Braj </span>
+                    <span className="italic text-[#F3C78A]">Poshak </span>
+                    <span className="text-sm sm:text-base font-sans font-medium text-[#B7A89A]">
+                      by Shaurya Bhatia
+                    </span>
                   </h2>
                 </div>
               </div>

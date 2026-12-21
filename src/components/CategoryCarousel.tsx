@@ -93,8 +93,9 @@ export function CategoryCarousel() {
             <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-[#B7A89A]">
               Curated Divine Archives ✦
             </p>
-            <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-tight text-[#FAF3E7] mt-1">
-              Shop by Collection
+            <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-tight mt-1">
+              <span className="text-[#FFF8EC]">Shop by </span>
+              <span className="italic text-[#F3C78A]">Collection</span>
             </h2>
           </div>
 

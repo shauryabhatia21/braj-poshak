@@ -134,10 +134,18 @@ export function CatalogSection() {
             <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-[#B7A89A]">
               {bestSellersOnly ? "Patron Favorites ✦" : "Sacred Collection ✦"}
             </p>
-            <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#E8DCC6] leading-tight mt-0.5">
-              {bestSellersOnly
-                ? "Best Selling Poshaks"
-                : "Thakurji Poshak Gallery"}
+            <h2 className="font-display font-bold text-3xl sm:text-4xl leading-tight mt-0.5">
+              {bestSellersOnly ? (
+                <>
+                  <span className="text-[#FFF8EC]">Best Selling </span>
+                  <span className="italic text-[#F3C78A]">Poshaks</span>
+                </>
+              ) : (
+                <>
+                  <span className="text-[#FFF8EC]">Thakurji Poshak </span>
+                  <span className="italic text-[#F3C78A]">Gallery</span>
+                </>
+              )}
             </h2>
           </div>
 

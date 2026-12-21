@@ -108,19 +108,22 @@ export function Preloader() {
               </div>
             </motion.div>
 
-            {/* Masked Brand Wordmark Reveal */}
+            {/* Masked 2-Shade Brand Wordmark Reveal */}
             <div className="overflow-hidden">
               <motion.p
-                initial={{ y: "105%", letterSpacing: "0.28em", opacity: 0 }}
-                animate={{ y: 0, letterSpacing: "0.14em", opacity: 1 }}
+                initial={{ y: "105%", letterSpacing: "0.22em", opacity: 0 }}
+                animate={{ y: 0, letterSpacing: "0.06em", opacity: 1 }}
                 transition={{
                   duration: 0.65,
                   delay: 0.14,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                className="font-royal font-extrabold text-3xl sm:text-5xl uppercase animate-gold-shimmer bg-[linear-gradient(110deg,#FFF8EC_0%,#E8DCC6_35%,#FFFDF7_50%,#B7A89A_72%,#FAF3E7_100%)] bg-clip-text text-transparent"
+                className="font-display font-bold text-4xl sm:text-6xl tracking-tight"
               >
-                Braj Poshak
+                <span className="text-[#FFF8EC]">Braj </span>
+                <span className="italic text-two-shade-gold animate-gold-shimmer">
+                  Poshak
+                </span>
               </motion.p>
             </div>
 
@@ -130,11 +133,11 @@ export function Preloader() {
               transition={{ duration: 0.5, delay: 0.3 }}
               className="mt-2.5 space-y-1"
             >
-              <p className="font-display italic text-lg sm:text-xl text-[#E8DCC6]/95">
-                Divine Luxury Attire for Thakurji
+              <p className="font-serif italic text-lg sm:text-xl text-[#E8DCC6]/95">
+                Divine Luxury <span className="text-[#F3C78A]">Attire for Thakurji</span>
               </p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#B7A89A] flex items-center justify-center gap-1.5">
-                <Sparkles className="w-3 h-3 text-[#E8DCC6]" />
+              <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.26em] text-[#B7A89A] flex items-center justify-center gap-1.5">
+                <Sparkles className="w-3 h-3 text-[#F3C78A]" />
                 <span>By Shaurya Bhatia • Vrindavan Atelier</span>
               </p>
             </motion.div>

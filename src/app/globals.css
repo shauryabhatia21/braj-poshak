@@ -7,14 +7,15 @@
   --color-burgundy: #722f37;
   --color-burgundy-deep: #4e1d24;
   --color-cream: #e8dcc6;
-  --color-cream-pure: #f3ead9;
+  --color-cream-pure: #fff8ec;
   --color-latte: #b7a89a;
-  --font-royal: "Cinzel", "Playfair Display", Georgia, serif;
+  --color-champagne: #f3c78a;
+  --font-royal: "Playfair Display", "Cinzel", Georgia, serif;
   --font-display: "Playfair Display", Georgia, serif;
   --font-serif: "Playfair Display", Georgia, serif;
   --font-script: "Playfair Display", Georgia, serif;
-  --font-sans: "DM Sans", "Outfit", system-ui, sans-serif;
-  --font-mono: "Outfit", "DM Sans", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
 @layer base {
@@ -286,16 +287,45 @@
   .glass-command-dock {
     background: linear-gradient(
       180deg,
-      rgba(26, 14, 19, 0.84) 0%,
-      rgba(14, 8, 11, 0.9) 100%
+      rgba(28, 14, 20, 0.86) 0%,
+      rgba(13, 7, 10, 0.92) 100%
     );
     backdrop-filter: blur(22px) saturate(150%);
     -webkit-backdrop-filter: blur(22px) saturate(150%);
-    border: 1px solid rgba(232, 220, 198, 0.22);
+    border: 1px solid rgba(243, 199, 138, 0.24);
     box-shadow:
       0 20px 56px rgba(0, 0, 0, 0.68),
-      0 0 36px rgba(114, 47, 55, 0.24),
-      inset 0 1px 0 rgba(243, 234, 217, 0.22);
+      0 0 38px rgba(114, 47, 55, 0.28),
+      inset 0 1px 0 rgba(243, 199, 138, 0.24);
+  }
+
+  .glass-gold-rim {
+    background: linear-gradient(
+      145deg,
+      rgba(44, 20, 27, 0.84) 0%,
+      rgba(20, 10, 14, 0.94) 60%,
+      rgba(12, 7, 9, 0.96) 100%
+    );
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgba(243, 199, 138, 0.28);
+    box-shadow:
+      0 18px 46px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(243, 199, 138, 0.22);
+  }
+
+  .text-two-shade-gold {
+    background: linear-gradient(
+      115deg,
+      #ffe8c2 0%,
+      #f3c78a 45%,
+      #fff7e6 60%,
+      #dfa663 100%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
   [data-dock-item][data-dock-near="true"] {

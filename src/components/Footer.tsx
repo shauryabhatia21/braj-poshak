@@ -79,10 +79,12 @@ export function Footer() {
         {/* Top Closing Editorial Statement */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-10 border-b border-[#B7A89A]/20">
           <div className="lg:col-span-7">
-            <h2 className="font-serif text-3xl sm:text-5xl font-bold leading-tight text-[#E8DCC6]">
-              Adorn Thakurji with
+            <h2 className="font-serif text-3xl sm:text-5xl font-bold leading-tight">
+              <span className="text-[#FFF8EC]">Adorn Thakurji with</span>
               <br />
-              devotion &amp; royal grace.
+              <span className="italic text-[#F3C78A]">
+                devotion &amp; royal grace.
+              </span>
             </h2>
           </div>
           <div className="lg:col-span-5">
