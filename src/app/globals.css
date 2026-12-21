@@ -149,6 +149,26 @@
   }
 }
 
+@keyframes gold-text-shine {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes showcase-hover-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
 @layer components {
   .animate-marquee {
     display: flex;
@@ -285,6 +305,17 @@
 
   .font-royal {
     font-family: var(--font-royal);
+  }
+
+  .animate-gold-shimmer {
+    background-size: 220% 100%;
+    animation: gold-text-shine 6.5s ease-in-out infinite;
+    will-change: background-position;
+  }
+
+  .animate-showcase-float {
+    will-change: transform;
+    animation: showcase-hover-float 6.5s ease-in-out infinite;
   }
 
   .futuristic-grid {

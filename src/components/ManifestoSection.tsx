@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { Sparkles } from "lucide-react";
 
 const LINES = [
@@ -56,8 +56,21 @@ function DeityArchFrame({
 }
 
 export function ManifestoSection() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const yLeft = useTransform(scrollYProgress, [0, 1], [28, -28]);
+  const yRight = useTransform(scrollYProgress, [0, 1], [-24, 24]);
+  const rotLeft = useTransform(scrollYProgress, [0, 1], [-2.5, 2.5]);
+  const rotRight = useTransform(scrollYProgress, [0, 1], [2.5, -2.5]);
+
   return (
-    <section className="relative w-full overflow-hidden bg-gradient-to-b from-[#F4EBDC] via-[#E8DCC6] to-[#DFCEB2] text-[#4E1D24] py-16 sm:py-24 px-4 sm:px-6 border-y border-[#B7A89A]">
+    <section
+      ref={sectionRef}
+      className="relative w-full overflow-hidden bg-gradient-to-b from-[#F4EBDC] via-[#E8DCC6] to-[#DFCEB2] text-[#4E1D24] py-16 sm:py-24 px-4 sm:px-6 border-y border-[#B7A89A]"
+    >
       {/* Subtle Sacred Radial Bloom */}
       <div
         aria-hidden="true"
@@ -83,20 +96,29 @@ export function ManifestoSection() {
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-6 items-center">
           {/* Desktop Left Sanctuary Arch */}
-          <div className="hidden md:flex md:col-span-3 justify-center">
+          <motion.div
+            style={{ y: yLeft, rotate: rotLeft, willChange: "transform" }}
+            className="hidden md:flex md:col-span-3 justify-center"
+          >
             <DeityArchFrame
               src="/images/krishna.jpg"
               alt="Shri Krishna"
               title="Shri Krishna"
               floatClass="animate-float-gentle"
             />
-          </div>
+          </motion.div>
 
           {/* Center Sanctuary Verse Card */}
           <div className="md:col-span-6">
-            <div className="rounded-[32px] bg-[#FAF3E7]/65 backdrop-blur-xl border border-[#722F37]/20 p-6 sm:p-9 text-center shadow-[0_24px_60px_rgba(78,29,36,0.12)]">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 18 }}
+              whileInView={{ opacity: 1, scale: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+              className="rounded-[32px] bg-[#FAF3E7]/65 backdrop-blur-xl border border-[#722F37]/20 p-6 sm:p-9 text-center shadow-[0_24px_60px_rgba(78,29,36,0.12)]"
+            >
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#722F37]/10 border border-[#722F37]/20 text-[#722F37] font-mono text-[10px] font-bold uppercase tracking-[0.22em] mb-4">
-                <Sparkles className="w-3 h-3" />
+                <Sparkles className="w-3 h-3 animate-cute-heartbeat" />
                 <span>Yugal Sarkar Inspiration</span>
               </div>
 
@@ -108,10 +130,14 @@ export function ManifestoSection() {
                 {LINES.map((line, i) => (
                   <motion.p
                     key={line}
-                    initial={{ opacity: 0, y: 16 }}
+                    initial={{ opacity: 0, y: 18 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.3 }}
-                    transition={{ duration: 0.42, delay: i * 0.09 }}
+                    transition={{
+                      duration: 0.5,
+                      delay: i * 0.11,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
                     className={`font-serif text-[22px] sm:text-[34px] leading-tight font-bold tracking-tight ${
                       i === 3 ? "italic text-[#722F37]" : "text-[#0C0709]"
                     }`}
@@ -120,18 +146,21 @@ export function ManifestoSection() {
                   </motion.p>
                 ))}
               </div>
-            </div>
+            </motion.div>
           </div>
 
           {/* Desktop Right Sanctuary Arch */}
-          <div className="hidden md:flex md:col-span-3 justify-center">
+          <motion.div
+            style={{ y: yRight, rotate: rotRight, willChange: "transform" }}
+            className="hidden md:flex md:col-span-3 justify-center"
+          >
             <DeityArchFrame
               src="/images/radha.jpg"
               alt="Shri Radha Rani"
               title="Shri Radha Rani"
               floatClass="animate-float-gentle-alt"
             />
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

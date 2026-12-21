@@ -296,8 +296,8 @@ export function CatalogSection() {
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-5">
-            {filteredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
+            {filteredProducts.map((product, idx) => (
+              <ProductCard key={product.id} product={product} index={idx} />
             ))}
           </div>
         )}
@@ -306,7 +306,7 @@ export function CatalogSection() {
   );
 }
 
-function ProductCard({ product }: { product: Product }) {
+function ProductCard({ product, index }: { product: Product; index: number }) {
   const {
     setActiveProduct,
     addToCart,
@@ -337,9 +337,17 @@ function ProductCard({ product }: { product: Product }) {
 
   return (
     <motion.article
-      whileHover={{ y: -5 }}
-      transition={{ duration: 0.24 }}
-      className="group glass-burgundy rounded-[22px] sm:rounded-3xl overflow-hidden flex flex-col justify-between shadow-[0_14px_34px_rgba(0,0,0,0.45)] hover:shadow-[0_24px_56px_rgba(114,47,55,0.42)] hover:border-[#E8DCC6]/60 transition-all duration-300"
+      layout
+      initial={{ opacity: 0, y: 20, scale: 0.96 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{
+        duration: 0.45,
+        delay: (index % 4) * 0.055,
+        ease: [0.16, 1, 0.3, 1],
+      }}
+      whileHover={{ y: -6 }}
+      className="group glass-burgundy rounded-[22px] sm:rounded-3xl overflow-hidden flex flex-col justify-between shadow-[0_14px_34px_rgba(0,0,0,0.45)] hover:shadow-[0_24px_56px_rgba(114,47,55,0.45)] hover:border-[#E8DCC6]/65 transition-all duration-300"
     >
       {/* 4:5 Image Frame */}
       <div className="relative aspect-[4/5] bg-[#0C0709] overflow-hidden">

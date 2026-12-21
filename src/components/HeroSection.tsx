@@ -206,12 +206,12 @@ export function HeroSection() {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.42, delay: 0.06 }}
+              transition={{ duration: 0.65, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
               className="space-y-3"
             >
-              <h1 className="font-royal font-extrabold text-[clamp(2.65rem,10vw,5.25rem)] leading-[0.96] tracking-[0.04em] uppercase bg-gradient-to-r from-[#FFF8EC] via-[#E8DCC6] to-[#B7A89A] bg-clip-text text-transparent drop-shadow-[0_8px_32px_rgba(0,0,0,0.65)]">
+              <h1 className="font-royal font-extrabold text-[clamp(2.65rem,10vw,5.25rem)] leading-[0.96] tracking-[0.04em] uppercase animate-gold-shimmer bg-[linear-gradient(110deg,#FFF8EC_0%,#E8DCC6_35%,#FFFDF7_50%,#B7A89A_72%,#FAF3E7_100%)] bg-clip-text text-transparent drop-shadow-[0_8px_32px_rgba(0,0,0,0.65)]">
                 {settings.brandName}
               </h1>
 
@@ -392,7 +392,7 @@ export function HeroSection() {
 
               {/* Ornate Jharokha Arch Container */}
               <div
-                className={`relative rounded-t-[165px] rounded-b-[30px] glass-burgundy p-2.5 sm:p-3 shadow-[0_28px_72px_rgba(0,0,0,0.75)] overflow-hidden transition-colors duration-500 ${
+                className={`animate-showcase-float relative rounded-t-[165px] rounded-b-[30px] glass-burgundy p-2.5 sm:p-3 shadow-[0_28px_72px_rgba(0,0,0,0.75)] overflow-hidden transition-colors duration-500 ${
                   aartiGlow ? "border-[#F6D399]/60" : ""
                 }`}
               >

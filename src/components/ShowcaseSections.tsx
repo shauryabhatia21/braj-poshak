@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
@@ -125,6 +125,13 @@ export function ShowcaseSections() {
   const { settings } = useStore();
   const [activePillar, setActivePillar] = useState(0);
   const [testimonialIdx, setTestimonialIdx] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setTestimonialIdx((i) => (i + 1) % TESTIMONIALS.length);
+    }, 5500);
+    return () => clearInterval(id);
+  }, []);
 
   const currentPillar = ORBITAL_PILLARS[activePillar];
   const currentTestimonial = TESTIMONIALS[testimonialIdx];
@@ -491,7 +498,17 @@ export function ShowcaseSections() {
               </motion.div>
             </AnimatePresence>
 
-            <div className="flex items-center justify-between pt-4 border-t border-[#B7A89A]/20">
+            <div className="space-y-3 pt-4 border-t border-[#B7A89A]/20">
+              <div className="h-[1.5px] w-full rounded-full bg-[#B7A89A]/15 overflow-hidden">
+                <motion.div
+                  key={testimonialIdx}
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 5.5, ease: "linear" }}
+                  className="h-full w-full origin-left bg-gradient-to-r from-[#722F37] to-[#E8DCC6]"
+                />
+              </div>
+              <div className="flex items-center justify-between">
               <div className="flex gap-1.5">
                 {TESTIMONIALS.map((_, idx) => (
                   <button
@@ -529,6 +546,7 @@ export function ShowcaseSections() {
                 </button>
               </div>
             </div>
+          </div>
           </div>
         </div>
       </section>

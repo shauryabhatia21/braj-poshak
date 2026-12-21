@@ -12,6 +12,7 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { UtilityModals } from "@/components/UtilityModals";
 import { AdminModal } from "@/components/AdminModal";
 import { CuteBackgroundAnimations } from "@/components/CuteBackgroundAnimations";
+import { Preloader } from "@/components/Preloader";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,7 @@ export default async function HomePage() {
       initialSettings={store.settings}
     >
       <div className="relative min-h-screen w-full max-w-full overflow-x-clip flex flex-col bg-[#0C0709] text-[#E8DCC6]">
+        <Preloader />
         <CuteBackgroundAnimations />
         <Navbar />
         <main className="relative z-20 flex-1 w-full overflow-x-clip">

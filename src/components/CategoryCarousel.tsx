@@ -119,7 +119,7 @@ export function CategoryCarousel() {
 
         {/* Photo-Rich Arched Collection Cards: Horizontal Swipe on Mobile, 6-Col Grid on Desktop */}
         <div className="flex lg:grid lg:grid-cols-6 gap-3 sm:gap-4 overflow-x-auto no-scrollbar pb-2 snap-x snap-mandatory">
-          {CATEGORIES.map((cat) => {
+          {CATEGORIES.map((cat, idx) => {
             const count =
               cat.id === "all"
                 ? products.length
@@ -129,8 +129,16 @@ export function CategoryCarousel() {
             return (
               <motion.button
                 key={cat.id}
-                whileTap={{ scale: 0.96 }}
-                whileHover={{ y: -5 }}
+                initial={{ opacity: 0, y: 18, scale: 0.95 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{
+                  duration: 0.42,
+                  delay: idx * 0.055,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                whileTap={{ scale: 0.95 }}
+                whileHover={{ y: -6 }}
                 onClick={() => handleSelect(cat.id)}
                 className={`group snap-start relative shrink-0 w-[152px] sm:w-[176px] lg:w-auto rounded-[26px] p-2 text-left transition-all cursor-pointer border overflow-hidden ${
                   active

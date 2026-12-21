@@ -238,14 +238,33 @@ export function CuteBackgroundAnimations() {
         if (p.x < -12) p.x = w + 12;
         if (p.x > w + 12) p.x = -12;
 
-        const alpha = 0.2 + 0.45 * (0.5 + 0.5 * Math.sin(p.phase));
-        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4.2);
+        const alpha = 0.24 + 0.5 * (0.5 + 0.5 * Math.sin(p.phase));
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4.5);
         g.addColorStop(0, `rgba(${p.tone}, ${alpha})`);
         g.addColorStop(1, `rgba(${p.tone}, 0)`);
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r * 4.2, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.r * 4.5, 0, Math.PI * 2);
         ctx.fill();
+      }
+
+      // Subtle desktop constellation filaments between nearby stars
+      if (w >= 768) {
+        ctx.lineWidth = 0.6;
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 115) {
+              ctx.strokeStyle = `rgba(232, 220, 198, ${(1 - dist / 115) * 0.08})`;
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.stroke();
+            }
+          }
+        }
       }
       raf = requestAnimationFrame(tick);
     };
