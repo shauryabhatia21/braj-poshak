@@ -277,8 +277,8 @@ export function HeroSection() {
               </div>
             </div>
 
-            {/* Dual Signature WebGL ShaderActionButton CTAs */}
-            <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3">
+            {/* Dual Signature WebGL ShaderActionButton CTAs (Side-by-Side on Mobile & Desktop) */}
+            <div className="pt-1 grid grid-cols-2 sm:inline-flex items-center justify-center lg:justify-start gap-2 sm:gap-3 w-full sm:w-auto">
               <ShaderActionButton
                 variant="cream"
                 useWebGL
@@ -289,11 +289,11 @@ export function HeroSection() {
                     .getElementById("catalog")
                     ?.scrollIntoView({ behavior: "smooth" });
                 }}
-                className="h-12 px-6 text-xs sm:text-sm font-extrabold"
+                className="w-full sm:w-auto h-10 sm:h-12 px-2.5 sm:px-6 text-[11px] sm:text-sm font-extrabold whitespace-nowrap"
               >
-                <Sparkles className="w-4 h-4 animate-cute-heartbeat" />
-                <span>Explore Collections</span>
-                <ArrowRight className="w-4 h-4" />
+                <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-cute-heartbeat shrink-0" />
+                <span>Collections</span>
+                <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               </ShaderActionButton>
 
               <ShaderActionButton
@@ -318,10 +318,10 @@ export function HeroSection() {
                     );
                   }
                 }}
-                className="h-12 px-6 text-xs sm:text-sm font-semibold"
+                className="w-full sm:w-auto h-10 sm:h-12 px-2.5 sm:px-6 text-[11px] sm:text-sm font-semibold whitespace-nowrap"
               >
-                <MessageCircle className="w-4 h-4 text-[#F3C78A]" />
-                <span>Order Look on WhatsApp</span>
+                <MessageCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F3C78A] shrink-0" />
+                <span>WhatsApp Order</span>
               </ShaderActionButton>
             </div>
           </div>
