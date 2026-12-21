@@ -93,9 +93,9 @@ export function CategoryCarousel() {
             <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-[#B7A89A]">
               Curated Divine Archives ✦
             </p>
-            <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-tight mt-1">
+            <h2 className="font-display font-bold text-[26px] sm:text-4xl tracking-tight mt-1">
               <span className="text-[#FFF8EC]">Shop by </span>
-              <span className="italic text-[#F3C78A]">Collection</span>
+              <span className="italic text-[#F3C78A] pr-1.5">Collection</span>
             </h2>
           </div>
 
@@ -148,7 +148,7 @@ export function CategoryCarousel() {
                 }`}
               >
                 {/* Arched Poshak Preview Photo */}
-                <div className="relative aspect-[4/3.6] rounded-t-[70px] rounded-b-2xl overflow-hidden bg-[#0C0709]">
+                <div className="relative aspect-[4/3.6] rounded-t-[52px] sm:rounded-t-[64px] rounded-b-2xl overflow-hidden bg-[#0C0709]">
                   <img
                     src={cat.image}
                     alt={cat.title}
@@ -158,15 +158,6 @@ export function CategoryCarousel() {
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0C0709]/65 via-transparent to-transparent"
                   />
-                  <span
-                    className={`absolute top-2 right-2 font-mono text-[9.5px] font-bold px-2 py-0.5 rounded-full backdrop-blur-md border ${
-                      active
-                        ? "bg-[#722F37] text-[#FAF3E7] border-[#FAF3E7]/40"
-                        : "bg-[#0C0709]/70 text-[#E8DCC6] border-[#B7A89A]/35"
-                    }`}
-                  >
-                    {count}
-                  </span>
                   <span
                     className={`absolute bottom-2 left-2 w-7 h-7 rounded-xl backdrop-blur-md flex items-center justify-center border ${
                       active
@@ -178,11 +169,22 @@ export function CategoryCarousel() {
                   </span>
                 </div>
 
-                {/* Title & Subtitle */}
+                {/* Title, Live Count Pill & Subtitle */}
                 <div className="px-2 pt-2.5 pb-1.5">
-                  <p className="font-serif font-bold text-sm leading-tight truncate">
-                    {cat.title}
-                  </p>
+                  <div className="flex items-center justify-between gap-1.5">
+                    <p className="font-serif font-bold text-sm leading-tight truncate">
+                      {cat.title}
+                    </p>
+                    <span
+                      className={`shrink-0 font-mono text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                        active
+                          ? "bg-[#722F37] text-[#FAF3E7] border-[#722F37]"
+                          : "bg-[#0C0709]/75 text-[#F3C78A] border-[#F3C78A]/30"
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </div>
                   <p
                     className={`font-mono text-[10px] mt-0.5 truncate ${
                       active ? "text-[#4E1D24] font-semibold" : "text-[#B7A89A]"

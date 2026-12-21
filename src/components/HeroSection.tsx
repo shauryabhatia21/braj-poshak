@@ -212,9 +212,9 @@ export function HeroSection() {
               }}
               className="space-y-3"
             >
-              <h1 className="font-display font-bold text-[clamp(3rem,11.5vw,5.6rem)] leading-[0.95] tracking-tight drop-shadow-[0_10px_36px_rgba(0,0,0,0.65)]">
+              <h1 className="font-display font-bold text-[clamp(2.8rem,11vw,5.6rem)] leading-[0.98] tracking-tight drop-shadow-[0_10px_36px_rgba(0,0,0,0.65)]">
                 <span className="text-[#FFF8EC]">Braj </span>
-                <span className="italic font-bold text-two-shade-gold animate-gold-shimmer pr-1">
+                <span className="italic font-bold text-two-shade-gold animate-gold-shimmer pr-2">
                   Poshak
                 </span>
               </h1>

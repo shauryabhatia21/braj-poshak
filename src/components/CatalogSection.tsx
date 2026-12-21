@@ -125,7 +125,7 @@ export function CatalogSection() {
   return (
     <section
       id="catalog"
-      className="w-full overflow-hidden bg-[linear-gradient(180deg,#0C0709_0%,#160C10_50%,#0C0709_100%)] py-12 sm:py-20 px-3 sm:px-6 text-[#E8DCC6]"
+      className="w-full overflow-hidden bg-[linear-gradient(180deg,#0C0709_0%,#160C10_50%,#0C0709_100%)] py-12 sm:py-20 px-4 sm:px-6 text-[#E8DCC6]"
     >
       <div className="max-w-7xl mx-auto min-w-0">
         {/* Heading + Filter Toggle */}
@@ -134,16 +134,16 @@ export function CatalogSection() {
             <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-[#B7A89A]">
               {bestSellersOnly ? "Patron Favorites ✦" : "Sacred Collection ✦"}
             </p>
-            <h2 className="font-display font-bold text-3xl sm:text-4xl leading-tight mt-0.5">
+            <h2 className="font-display font-bold text-[25px] min-[390px]:text-[28px] sm:text-4xl leading-tight mt-0.5 pr-2">
               {bestSellersOnly ? (
                 <>
                   <span className="text-[#FFF8EC]">Best Selling </span>
-                  <span className="italic text-[#F3C78A]">Poshaks</span>
+                  <span className="italic text-[#F3C78A] pr-1.5">Poshaks</span>
                 </>
               ) : (
                 <>
                   <span className="text-[#FFF8EC]">Thakurji Poshak </span>
-                  <span className="italic text-[#F3C78A]">Gallery</span>
+                  <span className="italic text-[#F3C78A] pr-1.5">Gallery</span>
                 </>
               )}
             </h2>
