@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { deleteNormalizedDoc, readStore, writeStore } from "@/lib/store";
+import {
+  BackendStorageError,
+  deleteNormalizedDoc,
+  readStore,
+  writeStore,
+} from "@/lib/store";
 import { CategoryItem } from "@/lib/types";
 
 function slugifyId(val: string): string {
@@ -59,9 +64,12 @@ export async function POST(req: NextRequest) {
     await writeStore(store);
 
     return NextResponse.json({ category: item, categories: store.categories });
-  } catch {
+  } catch (err) {
+    if (err instanceof BackendStorageError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
     return NextResponse.json(
-      { error: "Failed to add category." },
+      { error: err instanceof Error ? err.message : "Failed to add category." },
       { status: 400 }
     );
   }
@@ -106,9 +114,12 @@ export async function PUT(req: NextRequest) {
     await writeStore(store);
 
     return NextResponse.json({ categories: store.categories });
-  } catch {
+  } catch (err) {
+    if (err instanceof BackendStorageError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
     return NextResponse.json(
-      { error: "Failed to update category." },
+      { error: err instanceof Error ? err.message : "Failed to update category." },
       { status: 400 }
     );
   }
@@ -125,9 +136,19 @@ export async function DELETE(req: NextRequest) {
       { status: 400 }
     );
   }
-  const store = await readStore();
-  store.categories = store.categories.filter((c) => c.id !== id);
-  await writeStore(store);
-  await deleteNormalizedDoc("categories", id);
-  return NextResponse.json({ categories: store.categories });
+  try {
+    const store = await readStore();
+    store.categories = store.categories.filter((c) => c.id !== id);
+    await writeStore(store);
+    await deleteNormalizedDoc("categories", id);
+    return NextResponse.json({ categories: store.categories });
+  } catch (err) {
+    if (err instanceof BackendStorageError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to delete category." },
+      { status: 400 }
+    );
+  }
 }

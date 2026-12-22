@@ -193,13 +193,13 @@ export function StoreProvider({
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 2600);
+    const t = setTimeout(() => setToast(null), 4000);
     return () => clearTimeout(t);
   }, [toast]);
 
   const refreshStore = useCallback(async () => {
     try {
-      const res = await fetch("/api/store", { cache: "no-store" });
+      const res = await fetch(`/api/store?t=${Date.now()}`, { cache: "no-store" });
       if (res.ok) {
         const data = (await res.json()) as {
           categories?: CategoryItem[];

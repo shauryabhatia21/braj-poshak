@@ -49,17 +49,87 @@ export function readLocalSeededAssetBytes(
   id: string
 ): { mimeType: string; buffer: Buffer } | null {
   const asset = BY_ID.get(id);
-  if (!asset) return null;
-  const diskPath = path.join(process.cwd(), "public", asset.relativeDiskPath);
-  if (!fs.existsSync(diskPath)) return null;
-  return {
-    mimeType: asset.mimeType,
-    buffer: fs.readFileSync(diskPath),
-  };
+  if (asset) {
+    const diskPath = path.join(process.cwd(), "public", asset.relativeDiskPath);
+    if (fs.existsSync(diskPath)) {
+      return {
+        mimeType: asset.mimeType,
+        buffer: fs.readFileSync(diskPath),
+      };
+    }
+  }
+
+  const localUploadJson = path.join(process.cwd(), "data", "uploads", `${id}.json`);
+  if (fs.existsSync(localUploadJson)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(localUploadJson, "utf-8")) as {
+        mimeType?: string;
+        dataBase64?: string;
+      };
+      if (parsed.dataBase64) {
+        return {
+          mimeType: parsed.mimeType || "image/webp",
+          buffer: Buffer.from(parsed.dataBase64, "base64"),
+        };
+      }
+    } catch {
+      // ignore malformed upload JSON
+    }
+  }
+  return null;
+}
+
+export async function syncLocalUploadsToFirebase(): Promise<{
+  uploaded: number;
+  skipped: number;
+}> {
+  if (!isFirebaseConfigured()) {
+    throw new Error("Firebase service account is not configured.");
+  }
+  const uploadsDir = path.join(process.cwd(), "data", "uploads");
+  if (!fs.existsSync(uploadsDir)) {
+    return { uploaded: 0, skipped: 0 };
+  }
+
+  let uploaded = 0;
+  let skipped = 0;
+  for (const file of fs.readdirSync(uploadsDir)) {
+    if (!file.endsWith(".json")) continue;
+    const mediaId = file.replace(/\.json$/, "");
+    if (!/^[a-zA-Z0-9-]+$/.test(mediaId)) continue;
+    try {
+      const existing = await firestoreGetDoc<{ mimeType?: string }>("media", mediaId);
+      if (existing?.mimeType) {
+        skipped += 1;
+        continue;
+      }
+      const parsed = JSON.parse(
+        fs.readFileSync(path.join(uploadsDir, file), "utf-8")
+      ) as { mimeType?: string; dataBase64?: string; createdAt?: string };
+      if (!parsed.dataBase64) {
+        skipped += 1;
+        continue;
+      }
+      const byteLen = Buffer.from(parsed.dataBase64, "base64").byteLength;
+      if (byteLen > 700 * 1024) {
+        skipped += 1;
+        continue;
+      }
+      await firestoreSetDoc("media", mediaId, {
+        mimeType: parsed.mimeType || "image/webp",
+        dataBase64: parsed.dataBase64,
+        createdAt: parsed.createdAt || new Date().toISOString(),
+      });
+      uploaded += 1;
+    } catch {
+      skipped += 1;
+    }
+  }
+  return { uploaded, skipped };
 }
 
 /**
- * Uploads all seeded local images into Firestore `media/{id}` if missing.
+ * Uploads all seeded & locally uploaded images into Firestore `media/{id}` if missing.
  * Keeps every file well below Firestore's 1 MiB document size limit.
  */
 export async function syncSeededMediaToFirebase(): Promise<{
@@ -92,5 +162,9 @@ export async function syncSeededMediaToFirebase(): Promise<{
     uploaded += 1;
   }
 
-  return { uploaded, skipped };
+  const localStats = await syncLocalUploadsToFirebase();
+  return {
+    uploaded: uploaded + localStats.uploaded,
+    skipped: skipped + localStats.skipped,
+  };
 }

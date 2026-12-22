@@ -14,7 +14,12 @@ import {
   verifyAdminCredentials,
 } from "../src/lib/auth.ts";
 import { DEFAULT_CATEGORIES, DEFAULT_STORE_DATA } from "../src/lib/seed.ts";
-import { toFirestoreValue, fromFirestoreValue } from "../src/lib/firebase-rest.ts";
+import {
+  toFirestoreValue,
+  fromFirestoreValue,
+  getFirebaseServiceAccount,
+  isReadOnlyCloudWithoutFirebase,
+} from "../src/lib/firebase-rest.ts";
 import { SEEDED_MEDIA_ASSETS, toFirebaseMediaUrl } from "../src/lib/media-catalog.ts";
 import type { Coupon, Product, CartItem } from "../src/lib/types.ts";
 
@@ -219,6 +224,38 @@ for (const asset of SEEDED_MEDIA_ASSETS) {
     `Asset exceeds Firestore 700 KB safe doc budget: ${asset.relativeDiskPath} (${bytes} bytes)`
   );
 }
+
+// 7. Firebase Service Account Parsing & Read-Only Cloud Guard
+const prevEnv = {
+  pid: process.env.FIREBASE_PROJECT_ID,
+  email: process.env.FIREBASE_CLIENT_EMAIL,
+  key: process.env.FIREBASE_PRIVATE_KEY,
+  vercel: process.env.VERCEL,
+};
+process.env.FIREBASE_PROJECT_ID = '"braj-poshak-studio"';
+process.env.FIREBASE_CLIENT_EMAIL = 'firebase-admin@braj-poshak-studio.iam.gserviceaccount.com';
+process.env.FIREBASE_PRIVATE_KEY = '"line1\\nline2"';
+process.env.VERCEL = "1";
+const saParsed = getFirebaseServiceAccount();
+assert.equal(saParsed?.project_id, "braj-poshak-studio");
+assert.equal(saParsed?.private_key, "line1\nline2");
+assert.equal(isReadOnlyCloudWithoutFirebase(), false);
+
+delete process.env.FIREBASE_CLIENT_EMAIL;
+delete process.env.FIREBASE_PRIVATE_KEY;
+assert.equal(isReadOnlyCloudWithoutFirebase(), true);
+delete process.env.VERCEL;
+assert.equal(isReadOnlyCloudWithoutFirebase(), false);
+
+// Restore env vars
+if (prevEnv.pid !== undefined) process.env.FIREBASE_PROJECT_ID = prevEnv.pid;
+else delete process.env.FIREBASE_PROJECT_ID;
+if (prevEnv.email !== undefined) process.env.FIREBASE_CLIENT_EMAIL = prevEnv.email;
+else delete process.env.FIREBASE_CLIENT_EMAIL;
+if (prevEnv.key !== undefined) process.env.FIREBASE_PRIVATE_KEY = prevEnv.key;
+else delete process.env.FIREBASE_PRIVATE_KEY;
+if (prevEnv.vercel !== undefined) process.env.VERCEL = prevEnv.vercel;
+else delete process.env.VERCEL;
 
 console.log(
   "All Braj Poshak store, WhatsApp, catalog seed, Firebase media assets, Firestore codec, and admin auth assertions passed!"

@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { firestoreSetDoc, isFirebaseConfigured } from "@/lib/firebase-rest";
-import { readStore, writeStore } from "@/lib/store";
+import { BackendStorageError, readStore, writeStore } from "@/lib/store";
 
 export async function POST(
   req: NextRequest,
@@ -52,7 +52,13 @@ export async function POST(
     }
 
     return NextResponse.json({ review, product });
-  } catch {
-    return NextResponse.json({ error: "Failed to submit review." }, { status: 400 });
+  } catch (err) {
+    if (err instanceof BackendStorageError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to submit review." },
+      { status: 400 }
+    );
   }
 }

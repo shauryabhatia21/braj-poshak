@@ -1,7 +1,12 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { deleteNormalizedDoc, readStore, writeStore } from "@/lib/store";
+import {
+  BackendStorageError,
+  deleteNormalizedDoc,
+  readStore,
+  writeStore,
+} from "@/lib/store";
 import { Product } from "@/lib/types";
 
 function parsePrice(val: unknown): number | null {
@@ -67,8 +72,14 @@ export async function POST(req: NextRequest) {
     store.products.unshift(product);
     await writeStore(store);
     return NextResponse.json({ product, products: store.products });
-  } catch {
-    return NextResponse.json({ error: "Failed to add product." }, { status: 400 });
+  } catch (err) {
+    if (err instanceof BackendStorageError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to add product." },
+      { status: 400 }
+    );
   }
 }
 
@@ -149,8 +160,14 @@ export async function PUT(req: NextRequest) {
     store.products[idx] = updated;
     await writeStore(store);
     return NextResponse.json({ product: updated, products: store.products });
-  } catch {
-    return NextResponse.json({ error: "Failed to update product." }, { status: 400 });
+  } catch (err) {
+    if (err instanceof BackendStorageError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to update product." },
+      { status: 400 }
+    );
   }
 }
 
@@ -162,9 +179,19 @@ export async function DELETE(req: NextRequest) {
   if (!id) {
     return NextResponse.json({ error: "Product id is required." }, { status: 400 });
   }
-  const store = await readStore();
-  store.products = store.products.filter((p) => p.id !== id);
-  await writeStore(store);
-  await deleteNormalizedDoc("products", id);
-  return NextResponse.json({ products: store.products });
+  try {
+    const store = await readStore();
+    store.products = store.products.filter((p) => p.id !== id);
+    await writeStore(store);
+    await deleteNormalizedDoc("products", id);
+    return NextResponse.json({ products: store.products });
+  } catch (err) {
+    if (err instanceof BackendStorageError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to delete product." },
+      { status: 400 }
+    );
+  }
 }

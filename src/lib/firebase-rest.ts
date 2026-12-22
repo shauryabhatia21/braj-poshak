@@ -14,14 +14,28 @@ interface TokenCache {
 
 let cachedToken: TokenCache | null = null;
 
+function cleanEnv(val: string | undefined): string {
+  if (!val) return "";
+  const trimmed = val.trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
 export function getFirebaseServiceAccount(): ServiceAccount | null {
-  const rawJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  const rawJson = cleanEnv(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
   if (rawJson) {
     try {
       const parsed = JSON.parse(rawJson) as ServiceAccount;
       if (parsed.project_id && parsed.client_email && parsed.private_key) {
         return {
           ...parsed,
+          project_id: cleanEnv(parsed.project_id),
+          client_email: cleanEnv(parsed.client_email),
           private_key: parsed.private_key.replace(/\\n/g, "\n"),
         };
       }
@@ -30,9 +44,9 @@ export function getFirebaseServiceAccount(): ServiceAccount | null {
     }
   }
 
-  const projectId = process.env.FIREBASE_PROJECT_ID;
-  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-  const privateKey = process.env.FIREBASE_PRIVATE_KEY;
+  const projectId = cleanEnv(process.env.FIREBASE_PROJECT_ID);
+  const clientEmail = cleanEnv(process.env.FIREBASE_CLIENT_EMAIL);
+  const privateKey = cleanEnv(process.env.FIREBASE_PRIVATE_KEY);
 
   if (projectId && clientEmail && privateKey) {
     return {
@@ -46,6 +60,10 @@ export function getFirebaseServiceAccount(): ServiceAccount | null {
 
 export function isFirebaseConfigured(): boolean {
   return getFirebaseServiceAccount() !== null;
+}
+
+export function isReadOnlyCloudWithoutFirebase(): boolean {
+  return Boolean(process.env.VERCEL && !isFirebaseConfigured());
 }
 
 export async function getFirebaseAccessToken(): Promise<{

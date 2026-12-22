@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
 import {
+  firestoreGetDoc,
   firestoreListCollection,
+  getFirebaseAccessToken,
   getFirebaseServiceAccount,
   isFirebaseConfigured,
 } from "@/lib/firebase-rest";
@@ -17,22 +19,32 @@ export async function GET() {
 
   let subscribersCount = 0;
   let mediaDocsCount = 0;
+  let connectionOk = false;
+  let connectionError: string | null = null;
+
   if (configured) {
     try {
+      await getFirebaseAccessToken();
+      await firestoreGetDoc("store", "catalog");
       const [subs, mediaDocs] = await Promise.all([
         firestoreListCollection("subscribers"),
         firestoreListCollection("media"),
       ]);
       subscribersCount = subs.length;
       mediaDocsCount = mediaDocs.length;
-    } catch {
-      // ignore read status error
+      connectionOk = true;
+    } catch (err) {
+      connectionError =
+        err instanceof Error ? err.message : "Could not connect to Firestore.";
     }
   }
 
   return NextResponse.json({
     configured,
-    projectId: sa?.project_id || null,
+    connectionOk,
+    connectionError,
+    projectId: sa?.project_id || process.env.FIREBASE_PROJECT_ID || null,
+    isVercel: Boolean(process.env.VERCEL),
     counts: {
       products: store.products.length,
       categories: store.categories.length,

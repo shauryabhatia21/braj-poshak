@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { readStore, writeStore } from "@/lib/store";
+import { BackendStorageError, readStore, writeStore } from "@/lib/store";
 import { StoreSettings } from "@/lib/types";
 
 export async function PUT(req: NextRequest) {
@@ -22,7 +22,13 @@ export async function PUT(req: NextRequest) {
     };
     await writeStore(store);
     return NextResponse.json({ settings: store.settings });
-  } catch {
-    return NextResponse.json({ error: "Failed to update settings." }, { status: 400 });
+  } catch (err) {
+    if (err instanceof BackendStorageError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to update settings." },
+      { status: 400 }
+    );
   }
 }

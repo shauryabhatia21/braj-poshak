@@ -1,7 +1,12 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { deleteNormalizedDoc, readStore, writeStore } from "@/lib/store";
+import {
+  BackendStorageError,
+  deleteNormalizedDoc,
+  readStore,
+  writeStore,
+} from "@/lib/store";
 import { Coupon } from "@/lib/types";
 
 export async function GET() {
@@ -47,8 +52,14 @@ export async function POST(req: NextRequest) {
     store.coupons.unshift(coupon);
     await writeStore(store);
     return NextResponse.json({ coupon, coupons: store.coupons });
-  } catch {
-    return NextResponse.json({ error: "Failed to create coupon." }, { status: 400 });
+  } catch (err) {
+    if (err instanceof BackendStorageError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to create coupon." },
+      { status: 400 }
+    );
   }
 }
 
@@ -66,8 +77,14 @@ export async function PUT(req: NextRequest) {
     if (typeof body.active === "boolean") coupon.active = body.active;
     await writeStore(store);
     return NextResponse.json({ coupons: store.coupons });
-  } catch {
-    return NextResponse.json({ error: "Failed to update coupon." }, { status: 400 });
+  } catch (err) {
+    if (err instanceof BackendStorageError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to update coupon." },
+      { status: 400 }
+    );
   }
 }
 
@@ -76,9 +93,19 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const id = req.nextUrl.searchParams.get("id");
-  const store = await readStore();
-  store.coupons = store.coupons.filter((c) => c.id !== id);
-  await writeStore(store);
-  if (id) await deleteNormalizedDoc("coupons", id);
-  return NextResponse.json({ coupons: store.coupons });
+  try {
+    const store = await readStore();
+    store.coupons = store.coupons.filter((c) => c.id !== id);
+    await writeStore(store);
+    if (id) await deleteNormalizedDoc("coupons", id);
+    return NextResponse.json({ coupons: store.coupons });
+  } catch (err) {
+    if (err instanceof BackendStorageError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to delete coupon." },
+      { status: 400 }
+    );
+  }
 }

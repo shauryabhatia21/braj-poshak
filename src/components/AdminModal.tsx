@@ -25,7 +25,10 @@ type AdminTab = "products" | "categories" | "coupons" | "settings";
 
 interface FirebaseStatus {
   configured: boolean;
+  connectionOk?: boolean;
+  connectionError?: string | null;
   projectId: string | null;
+  isVercel?: boolean;
   counts: {
     products: number;
     categories: number;
@@ -184,33 +187,74 @@ export function AdminModal() {
   };
 
   const compressForMobile = async (file: File): Promise<File> => {
-    if (!file.type.startsWith("image/")) return file;
+    const looksLikeImg =
+      file.type.startsWith("image/") ||
+      /\.(jpe?g|png|webp|heic|heif|avif)$/i.test(file.name || "");
+    if (!looksLikeImg) return file;
     try {
-      const bitmap = await createImageBitmap(file);
-      const maxDim = 1100;
-      const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
-      const w = Math.round(bitmap.width * scale);
-      const h = Math.round(bitmap.height * scale);
-      const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return file;
-      ctx.drawImage(bitmap, 0, 0, w, h);
-      let quality = 0.82;
-      let blob = await new Promise<Blob | null>((res) =>
-        canvas.toBlob(res, "image/webp", quality)
-      );
-      while (blob && blob.size > 640_000 && quality > 0.4) {
-        quality -= 0.12;
-        blob = await new Promise<Blob | null>((res) =>
-          canvas.toBlob(res, "image/webp", quality)
-        );
+      let source: CanvasImageSource;
+      let srcW = 0;
+      let srcH = 0;
+      let objectUrl: string | null = null;
+      try {
+        const bitmap = await createImageBitmap(file);
+        source = bitmap;
+        srcW = bitmap.width;
+        srcH = bitmap.height;
+      } catch {
+        objectUrl = URL.createObjectURL(file);
+        const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = () => reject(new Error("Image decode failed"));
+          el.src = objectUrl!;
+        });
+        source = img;
+        srcW = img.naturalWidth;
+        srcH = img.naturalHeight;
       }
-      if (!blob) return file;
-      return new File([blob], `${file.name.replace(/\.[^.]+$/, "")}.webp`, {
-        type: "image/webp",
-      });
+
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        return file;
+      }
+
+      let outBlob: Blob | null = null;
+      let outMime = "image/webp";
+
+      for (const maxDim of [1100, 820, 620]) {
+        const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
+        canvas.width = Math.max(1, Math.round(srcW * scale));
+        canvas.height = Math.max(1, Math.round(srcH * scale));
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+
+        for (const q of [0.82, 0.68, 0.52, 0.38]) {
+          outMime = "image/webp";
+          outBlob = await new Promise<Blob | null>((res) =>
+            canvas.toBlob(res, outMime, q)
+          );
+          if (!outBlob || outBlob.size === 0) {
+            outMime = "image/jpeg";
+            outBlob = await new Promise<Blob | null>((res) =>
+              canvas.toBlob(res, outMime, q)
+            );
+          }
+          if (outBlob && outBlob.size <= 640_000) break;
+        }
+        if (outBlob && outBlob.size <= 640_000) break;
+      }
+
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      if (!outBlob) return file;
+      const ext = outMime === "image/jpeg" ? "jpg" : "webp";
+      return new File(
+        [outBlob],
+        `${(file.name || "poshak").replace(/\.[^.]+$/, "")}.${ext}`,
+        { type: outMime }
+      );
     } catch {
       return file;
     }
@@ -436,7 +480,8 @@ export function AdminModal() {
     if (res.ok) {
       await refreshStore();
     } else {
-      showToast("Could not update stock status");
+      const err = (await res.json().catch(() => ({}))) as { error?: string };
+      showToast(err.error || "Could not update stock status");
     }
   };
 
@@ -453,7 +498,8 @@ export function AdminModal() {
       await refreshStore();
       showToast("Product removed");
     } else {
-      showToast("Could not delete product");
+      const err = (await res.json().catch(() => ({}))) as { error?: string };
+      showToast(err.error || "Could not delete product");
     }
   };
 
@@ -520,6 +566,9 @@ export function AdminModal() {
       const data = (await res.json()) as { coupons?: Coupon[] };
       setCoupons(data.coupons || []);
       showToast("Coupon deleted");
+    } else {
+      const err = (await res.json().catch(() => ({}))) as { error?: string };
+      showToast(err.error || "Could not delete coupon");
     }
   };
 
@@ -545,7 +594,8 @@ export function AdminModal() {
       await refreshStore();
       showToast("Studio settings saved live");
     } else {
-      showToast("Could not save settings");
+      const err = (await res.json().catch(() => ({}))) as { error?: string };
+      showToast(err.error || "Could not save settings");
     }
   };
 
@@ -618,7 +668,8 @@ export function AdminModal() {
       await loadAdminExtras();
       showToast("Category removed");
     } else {
-      showToast("Could not delete category");
+      const err = (await res.json().catch(() => ({}))) as { error?: string };
+      showToast(err.error || "Could not delete category");
     }
   };
 
@@ -759,6 +810,26 @@ export function AdminModal() {
               </form>
             ) : (
               <div className="space-y-6">
+                {firebaseStatus && (!firebaseStatus.configured || !firebaseStatus.connectionOk) && (
+                  <div className="rounded-2xl bg-amber-500/12 border border-amber-400/40 px-4 py-3 text-xs text-amber-100 space-y-1">
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-200">
+                      {!firebaseStatus.configured
+                        ? firebaseStatus.isVercel
+                          ? "Firebase Cloud Keys Missing on Vercel"
+                          : "Local Storage Mode Active (Firebase Cloud Optional)"
+                        : "Firebase Connection Issue"}
+                    </p>
+                    <p className="text-[11px] leading-relaxed text-amber-100/90">
+                      {!firebaseStatus.configured
+                        ? firebaseStatus.isVercel
+                          ? "Vercel serverless disk is read-only — add FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL & FIREBASE_PRIVATE_KEY in Vercel to upload photos and save prices live here, or edit on your Localhost link."
+                          : "Photos and prices currently save locally on your PC (data/uploads & data/store.json). Add Firebase Service Account keys to sync across cloud + Vercel."
+                        : firebaseStatus.connectionError ||
+                          "Check Firebase Service Account key formatting & Firestore Database status."}
+                    </p>
+                  </div>
+                )}
+
                 {/* Tabs */}
                 <div className="flex gap-2 overflow-x-auto no-scrollbar">
                   {(
@@ -1443,13 +1514,17 @@ export function AdminModal() {
                         </div>
                         <span
                           className={`px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase ${
-                            firebaseStatus?.configured
+                            firebaseStatus?.configured && firebaseStatus?.connectionOk
                               ? "bg-emerald-500/20 text-emerald-200 border border-emerald-400/30"
                               : "bg-amber-500/20 text-amber-200 border border-amber-400/30"
                           }`}
                         >
                           {firebaseStatus?.configured
-                            ? `Live • ${firebaseStatus.projectId || "Firebase"}`
+                            ? firebaseStatus.connectionOk
+                              ? `Live • ${firebaseStatus.projectId || "Firebase"}`
+                              : `Error • ${firebaseStatus.projectId || "Firebase"}`
+                            : firebaseStatus?.isVercel
+                            ? "Blocked on Vercel (Add Firebase Keys)"
                             : "Local Fallback (Add Firebase Keys)"}
                         </span>
                       </div>

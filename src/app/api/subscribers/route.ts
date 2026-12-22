@@ -7,7 +7,9 @@ import {
   firestoreListCollection,
   firestoreSetDoc,
   isFirebaseConfigured,
+  isReadOnlyCloudWithoutFirebase,
 } from "@/lib/firebase-rest";
+import { CLOUD_FIREBASE_MISSING_MSG } from "@/lib/store";
 
 const SUBSCRIBERS_PATH = path.join(process.cwd(), "data", "subscribers.json");
 
@@ -57,6 +59,10 @@ export async function POST(req: NextRequest) {
         .slice(0, 24);
       await firestoreSetDoc("subscribers", docId, record);
       return NextResponse.json({ ok: true, email });
+    }
+
+    if (isReadOnlyCloudWithoutFirebase()) {
+      return NextResponse.json({ error: CLOUD_FIREBASE_MISSING_MSG }, { status: 503 });
     }
 
     fs.mkdirSync(path.dirname(SUBSCRIBERS_PATH), { recursive: true });

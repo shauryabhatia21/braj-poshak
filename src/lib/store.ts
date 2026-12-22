@@ -5,6 +5,7 @@ import {
   firestoreGetDoc,
   firestoreSetDoc,
   isFirebaseConfigured,
+  isReadOnlyCloudWithoutFirebase,
 } from "./firebase-rest";
 import { syncSeededMediaToFirebase, toFirebaseMediaUrl } from "./media-catalog";
 import {
@@ -18,6 +19,18 @@ const DATA_DIR = path.join(process.cwd(), "data");
 const STORE_PATH = path.join(DATA_DIR, "store.json");
 const FIRESTORE_COLLECTION = "store";
 const FIRESTORE_DOC_ID = "catalog";
+
+export class BackendStorageError extends Error {
+  status: number;
+  constructor(message: string, status = 503) {
+    super(message);
+    this.name = "BackendStorageError";
+    this.status = status;
+  }
+}
+
+export const CLOUD_FIREBASE_MISSING_MSG =
+  "Firebase Firestore keys (FIREBASE_CLIENT_EMAIL & FIREBASE_PRIVATE_KEY) are not configured on Vercel yet — edits/uploads cannot be saved to cloud until connected. Localhost saves locally in the meantime.";
 
 function mapMediaUrlsForFirebase(data: StoreData): StoreData {
   return {
@@ -107,7 +120,8 @@ export async function readStore(): Promise<StoreData> {
         return synced.store;
       }
       return normalized;
-    } catch {
+    } catch (err) {
+      console.error("[readStore] Firestore fallback to seed:", err);
       return structuredClone(DEFAULT_STORE_DATA);
     }
   }
@@ -139,6 +153,10 @@ export async function writeStore(data: StoreData): Promise<void> {
     );
     await mirrorNormalizedCollections(firebaseReady);
     return;
+  }
+
+  if (isReadOnlyCloudWithoutFirebase()) {
+    throw new BackendStorageError(CLOUD_FIREBASE_MISSING_MSG, 503);
   }
 
   fs.mkdirSync(DATA_DIR, { recursive: true });
