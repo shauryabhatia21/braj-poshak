@@ -300,6 +300,24 @@ export function CuteBackgroundAnimations() {
         className="pointer-events-none fixed inset-0 z-30 overflow-hidden"
       >
         <canvas ref={canvasRef} className="w-full h-full opacity-80" />
+        {[
+          { left: "16%", top: "12%", delay: "0s", tone: "#F3C78A" },
+          { left: "78%", top: "18%", delay: "1.8s", tone: "#E8DCC6" },
+          { left: "26%", top: "52%", delay: "3.4s", tone: "#D97736" },
+          { left: "84%", top: "62%", delay: "2.2s", tone: "#F3C78A" },
+          { left: "48%", top: "30%", delay: "4.6s", tone: "#FAF3E7" },
+        ].map((petal, idx) => (
+          <span
+            key={idx}
+            style={{
+              left: petal.left,
+              top: petal.top,
+              animationDelay: petal.delay,
+              backgroundColor: petal.tone,
+            }}
+            className="animate-petal-drift absolute w-2 h-3 rounded-tl-full rounded-br-full opacity-0 blur-[0.4px]"
+          />
+        ))}
         {MOTIFS.map((motif) => (
           <div
             key={motif.id}

@@ -75,7 +75,7 @@ export function Footer() {
   })();
 
   return (
-    <footer className="w-full overflow-hidden bg-[#080406] text-[#E8DCC6] pt-16 pb-20 sm:pb-12 px-4 sm:px-6 border-t border-[#B7A89A]/20">
+    <footer className="w-full overflow-hidden bg-[#080406] text-[#E8DCC6] pt-16 pb-28 sm:pb-12 px-4 sm:px-6 border-t border-[#B7A89A]/20">
       <div className="max-w-7xl mx-auto space-y-12 min-w-0">
         {/* Top Closing Editorial Statement */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-10 border-b border-[#B7A89A]/20">

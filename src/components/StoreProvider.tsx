@@ -85,6 +85,10 @@ interface StoreContextValue {
   setActivePolicy: (policy: PolicyKey) => void;
   adminOpen: boolean;
   setAdminOpen: (open: boolean) => void;
+  chimeEnabled: boolean;
+  toggleChime: () => void;
+  playSoftChime: () => void;
+  shareWishlistOnWhatsApp: () => void;
   toast: string | null;
   showToast: (msg: string) => void;
 }
@@ -132,11 +136,60 @@ export function StoreProvider({
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   const [activePolicy, setActivePolicy] = useState<PolicyKey>(null);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [chimeEnabled, setChimeEnabled] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
   }, []);
+
+  const playSoftChime = useCallback(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext })
+          .webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const notes = [523.25, 659.25, 783.99];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.09);
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + idx * 0.09);
+        gain.gain.exponentialRampToValueAtTime(
+          0.035,
+          ctx.currentTime + idx * 0.09 + 0.03
+        );
+        gain.gain.exponentialRampToValueAtTime(
+          0.0001,
+          ctx.currentTime + idx * 0.09 + 0.75
+        );
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.09);
+        osc.stop(ctx.currentTime + idx * 0.09 + 0.8);
+      });
+      setTimeout(() => ctx.close().catch(() => {}), 1400);
+    } catch {
+      // Ignore blocked audio contexts cleanly
+    }
+  }, []);
+
+  const toggleChime = useCallback(() => {
+    setChimeEnabled((prev) => {
+      const next = !prev;
+      if (next) {
+        playSoftChime();
+        showToast("Sacred temple chimes ON");
+      } else {
+        showToast("Temple chimes muted");
+      }
+      return next;
+    });
+  }, [playSoftChime, showToast]);
 
   useEffect(() => {
     if (!toast) return;
@@ -285,10 +338,11 @@ export function StoreProvider({
           },
         ];
       });
+      if (chimeEnabled) playSoftChime();
       showToast(`Added ${product.name} to seva bag`);
       setCartOpen(true);
     },
-    [showToast]
+    [chimeEnabled, playSoftChime, showToast]
   );
 
   const updateCartQty = useCallback((key: string, delta: number) => {
@@ -395,6 +449,29 @@ export function StoreProvider({
     window.open(url, "_blank", "noopener,noreferrer");
   }, [appliedCoupon, resolvedCart, orderGiftNote, settings.whatsappNumber]);
 
+  const shareWishlistOnWhatsApp = useCallback(() => {
+    const saved = products.filter((p) => wishlistIds.includes(p.id));
+    if (saved.length === 0) return;
+    const origin = typeof window !== "undefined" ? window.location.origin : "";
+    const lines = [
+      "Jai Shri Krishna! Please check these shortlisted Thakurji poshaks from Braj Poshak by Shaurya Bhatia:",
+      "",
+      ...saved.map((p, idx) => {
+        const priceTxt =
+          p.price !== null
+            ? `₹${new Intl.NumberFormat("en-IN").format(p.price)}`
+            : "Price on Request";
+        return `${idx + 1}. ${p.name} (${priceTxt})\n${origin}/#${p.slug}`;
+      }),
+      "",
+      "Which one looks best for our Thakurji?",
+    ];
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  }, [products, wishlistIds]);
   const toggleWishlist = useCallback(
     (id: string) => {
       setWishlistIds((prev) => {
@@ -448,6 +525,10 @@ export function StoreProvider({
         setActivePolicy,
         adminOpen,
         setAdminOpen,
+        chimeEnabled,
+        toggleChime,
+        playSoftChime,
+        shareWishlistOnWhatsApp,
         toast,
         showToast,
       }}

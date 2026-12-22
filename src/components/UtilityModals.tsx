@@ -4,8 +4,10 @@ import React, { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Heart,
+  Home,
   MessageCircle,
   Search,
+  Share2,
   ShoppingBag,
   Sparkles,
   Trash2,
@@ -18,6 +20,8 @@ export function UtilityModals() {
   const {
     products,
     settings,
+    cartCount,
+    setCartOpen,
     searchOpen,
     setSearchOpen,
     wishlistOpen,
@@ -27,6 +31,7 @@ export function UtilityModals() {
     setActiveProduct,
     addToCart,
     buySingleOnWhatsApp,
+    shareWishlistOnWhatsApp,
     activePolicy,
     setActivePolicy,
     toast,
@@ -210,6 +215,17 @@ export function UtilityModals() {
               </div>
 
               <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                {wishlistProducts.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={shareWishlistOnWhatsApp}
+                    className="w-full h-10 rounded-full bg-gradient-to-r from-[#FFF8EC] to-[#F3C78A] text-[#0C0709] font-mono text-[11px] font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 shadow cursor-pointer"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>Share Shortlist with Family on WhatsApp</span>
+                  </button>
+                )}
+
                 {wishlistProducts.length === 0 ? (
                   <p className="text-center text-xs text-[#B7A89A] py-16">
                     Tap the heart icon on any Thakurji poshak to save it here.
@@ -314,7 +330,68 @@ export function UtilityModals() {
         )}
       </AnimatePresence>
 
-      {/* Floating WhatsApp Support Button */}
+      {/* Mobile Floating Glass Bottom Dock (Zero overlap with product Buy buttons) + Desktop WhatsApp FAB */}
+      <div className="sm:hidden fixed bottom-2.5 inset-x-3 z-40 pb-[env(safe-area-inset-bottom)] pointer-events-none">
+        <nav
+          aria-label="Mobile Quick Navigation"
+          className="pointer-events-auto mx-auto max-w-md rounded-full glass-command-dock px-2 py-1.5 grid grid-cols-5 items-center gap-1 shadow-[0_18px_44px_rgba(0,0,0,0.8)]"
+        >
+          <a
+            href="#top"
+            className="flex flex-col items-center justify-center py-1 text-[#B7A89A] hover:text-[#FAF3E7]"
+          >
+            <Home className="w-4 h-4" />
+            <span className="font-mono text-[8.5px] mt-0.5">Home</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            className="flex flex-col items-center justify-center py-1 text-[#B7A89A] hover:text-[#FAF3E7] cursor-pointer"
+          >
+            <Search className="w-4 h-4" />
+            <span className="font-mono text-[8.5px] mt-0.5">Search</span>
+          </button>
+
+          <a
+            href="#catalog"
+            className="flex flex-col items-center justify-center py-1 text-[#F3C78A]"
+          >
+            <Sparkles className="w-4 h-4" />
+            <span className="font-mono text-[8.5px] mt-0.5 font-bold">Gallery</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={() => setCartOpen(true)}
+            className="relative flex flex-col items-center justify-center py-1 text-[#FAF3E7] cursor-pointer"
+          >
+            <ShoppingBag className="w-4 h-4" />
+            {cartCount > 0 && (
+              <span className="absolute top-0 right-2 min-w-[14px] h-[14px] px-0.5 rounded-full bg-[#F3C78A] text-[#0C0709] font-mono text-[8px] font-extrabold flex items-center justify-center">
+                {cartCount}
+              </span>
+            )}
+            <span className="font-mono text-[8.5px] mt-0.5">Bag</span>
+          </button>
+
+          <a
+            href={`https://wa.me/${settings.whatsappNumber.replace(
+              /\D/g,
+              ""
+            )}?text=${encodeURIComponent(
+              "Jai Shri Krishna! I want to order a Thakurji Poshak from Braj Poshak 🪷"
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex flex-col items-center justify-center py-1 rounded-full bg-gradient-to-tr from-[#722F37] to-[#4E1D24] border border-[#F3C78A]/50 text-[#FFF8EC]"
+          >
+            <MessageCircle className="w-4 h-4 animate-cute-heartbeat" />
+            <span className="font-mono text-[8.5px] mt-0.5 font-bold">Chat</span>
+          </a>
+        </nav>
+      </div>
+
       <a
         href={`https://wa.me/${settings.whatsappNumber.replace(
           /\D/g,
@@ -325,10 +402,10 @@ export function UtilityModals() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
-        className="fixed bottom-4 right-4 z-40 h-12 w-12 sm:w-auto sm:px-4 rounded-full bg-gradient-to-tr from-[#722F37] to-[#4E1D24] text-[#E8DCC6] font-mono font-bold text-xs shadow-[0_12px_32px_rgba(0,0,0,0.65)] border border-[#B7A89A]/60 flex items-center justify-center gap-2 hover:scale-105 active:scale-95 transition-transform"
+        className="hidden sm:flex fixed bottom-5 right-5 z-40 h-12 px-4 rounded-full bg-gradient-to-tr from-[#722F37] to-[#4E1D24] text-[#E8DCC6] font-mono font-bold text-xs shadow-[0_12px_32px_rgba(0,0,0,0.65)] border border-[#B7A89A]/60 items-center justify-center gap-2 hover:scale-105 active:scale-95 transition-transform"
       >
-        <MessageCircle className="w-5 h-5 sm:w-4 sm:h-4 text-[#E8DCC6] animate-cute-heartbeat" />
-        <span className="hidden sm:inline">WhatsApp Studio</span>
+        <MessageCircle className="w-4 h-4 text-[#E8DCC6] animate-cute-heartbeat" />
+        <span>WhatsApp Studio</span>
       </a>
 
       {/* Toast Notification (z-[130] above all modals) */}

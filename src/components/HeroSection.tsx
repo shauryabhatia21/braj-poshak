@@ -170,7 +170,7 @@ export function HeroSection() {
   return (
     <section
       id="top"
-      className="relative w-full overflow-hidden bg-[#0C0709] text-[#E8DCC6] pt-6 pb-14 sm:pt-10 sm:pb-20"
+      className="relative w-full overflow-hidden bg-[#0C0709] text-[#E8DCC6] pt-4 pb-10 sm:pt-10 sm:pb-20"
     >
       {/* Dynamic Atmospheric Nebula (Warm Default Aarti Glow) + Subtle Grid */}
       <div
@@ -187,14 +187,14 @@ export function HeroSection() {
       />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-10 items-center">
           {/* LEFT: 2-Shade Brand Headline, Interactive Look Switcher & WebGL CTAs */}
-          <div className="lg:col-span-6 text-center lg:text-left space-y-5 min-w-0">
+          <div className="lg:col-span-6 text-center lg:text-left space-y-3.5 sm:space-y-5 min-w-0">
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35 }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-gold-rim font-sans text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E8DCC6]"
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-gold-rim font-royal text-[9.5px] sm:text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#E8DCC6]"
             >
               <span className="w-2 h-2 rounded-full bg-[#F3C78A] animate-pulse shadow-[0_0_8px_#F3C78A]" />
               <span>
@@ -210,25 +210,25 @@ export function HeroSection() {
                 delay: 0.1,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className="space-y-3"
+              className="space-y-2 sm:space-y-3"
             >
-              <h1 className="font-display font-bold text-[clamp(2.8rem,11vw,5.6rem)] leading-[0.98] tracking-tight drop-shadow-[0_10px_36px_rgba(0,0,0,0.65)]">
+              <h1 className="font-display font-bold text-[clamp(2.55rem,11vw,5.6rem)] leading-[0.96] tracking-tight drop-shadow-[0_10px_36px_rgba(0,0,0,0.65)]">
                 <span className="text-[#FFF8EC]">Braj </span>
                 <span className="italic font-bold text-two-shade-gold animate-gold-shimmer pr-2">
                   Poshak
                 </span>
               </h1>
 
-              <div className="flex items-center justify-center lg:justify-start gap-3">
-                <span className="h-[1px] w-7 sm:w-10 bg-gradient-to-r from-transparent to-[#F3C78A]/70 lg:hidden" />
-                <p className="font-serif italic font-semibold text-xl sm:text-3xl tracking-wide">
+              <div className="flex items-center justify-center lg:justify-start gap-2.5 sm:gap-3">
+                <span className="h-[1px] w-6 sm:w-10 bg-gradient-to-r from-transparent to-[#F3C78A]/70 lg:hidden" />
+                <p className="font-serif italic font-semibold text-lg sm:text-3xl tracking-wide">
                   <span className="text-[#FAF3E7]">Divine Luxury </span>
                   <span className="text-[#F3C78A]">Attire for Thakurji</span>
                 </p>
-                <span className="h-[1px] w-7 sm:w-14 bg-gradient-to-r from-[#F3C78A]/70 to-transparent" />
+                <span className="h-[1px] w-6 sm:w-14 bg-gradient-to-r from-[#F3C78A]/70 to-transparent" />
               </div>
 
-              <p className="text-[13px] sm:text-[15px] text-[#B7A89A] max-w-lg mx-auto lg:mx-0 leading-relaxed font-sans">
+              <p className="text-[12.5px] sm:text-[15px] text-[#B7A89A] max-w-lg mx-auto lg:mx-0 leading-relaxed font-sans">
                 Heirloom Katan silk, luminous LED aarti poshaks, and feather-soft mulmul woven with devotion for{" "}
                 <span className="text-[#E8DCC6] font-medium">
                   Laddu Gopal &amp; Yugal Sarkar
@@ -286,12 +286,12 @@ export function HeroSection() {
             </div>
 
             {/* Subtle Front-Page Creator Signature */}
-            <div className="pt-1 flex items-center justify-center lg:justify-start">
+            <div className="pt-0.5 flex items-center justify-center lg:justify-start">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#160C10]/85 border border-[#F3C78A]/28 text-[11px] font-sans text-[#B7A89A] shadow-sm">
                 <Sparkles className="w-3 h-3 text-[#F3C78A] shrink-0" />
                 <span>
                   Designed &amp; created by{" "}
-                  <span className="font-serif italic font-bold text-[#F3C78A] text-[13px] ml-0.5">
+                  <span className="font-script text-[#F3C78A] text-[18px] leading-none ml-0.5">
                     Shaurya Bhatia
                   </span>
                 </span>
@@ -359,9 +359,9 @@ export function HeroSection() {
                         currentProduct && setActiveProduct(currentProduct)
                       }
                       style={{
-                        filter: "brightness(1.05) contrast(1.04) saturate(1.1)",
+                        filter: "brightness(1.06) contrast(1.05) saturate(1.12)",
                       }}
-                      className="w-full h-full object-cover select-none pointer-events-auto"
+                      className="animate-kenburns w-full h-full object-cover select-none pointer-events-auto"
                       draggable={false}
                     />
                   </AnimatePresence>

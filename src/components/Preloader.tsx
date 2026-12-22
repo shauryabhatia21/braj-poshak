@@ -135,10 +135,10 @@ export function Preloader() {
               transition={{ duration: 0.5, delay: 0.3 }}
               className="mt-2.5 space-y-1"
             >
-              <p className="font-serif italic text-lg sm:text-xl text-[#E8DCC6]/95">
-                Divine Luxury <span className="text-[#F3C78A]">Attire for Thakurji</span>
+              <p className="font-script text-2xl sm:text-3xl text-[#F3C78A] drop-shadow-[0_4px_12px_rgba(243,199,138,0.3)]">
+                Divine Luxury Attire for Thakurji
               </p>
-              <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.26em] text-[#B7A89A] flex items-center justify-center gap-1.5">
+              <p className="font-royal text-[9.5px] font-semibold uppercase tracking-[0.26em] text-[#B7A89A] flex items-center justify-center gap-1.5">
                 <Sparkles className="w-3 h-3 text-[#F3C78A]" />
                 <span>By Shaurya Bhatia • Vrindavan Atelier</span>
               </p>

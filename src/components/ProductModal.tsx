@@ -15,8 +15,11 @@ import {
   Ruler,
   Share2,
   ShoppingBag,
+  Sparkles,
   Star,
   X,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import { useStore } from "./StoreProvider";
 import { formatPrice, getSavingsPercent } from "@/lib/format";
@@ -38,6 +41,9 @@ export function ProductModal() {
 
   const [imgIdx, setImgIdx] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
+  const [zoomOrigin, setZoomOrigin] = useState("50% 50%");
+  const [comboIds, setComboIds] = useState<string[]>([]);
   const [variant, setVariant] = useState("");
   const [qty, setQty] = useState(1);
   const [isGift, setIsGift] = useState(false);
@@ -55,6 +61,8 @@ export function ProductModal() {
     if (activeProduct) {
       setImgIdx(0);
       setLightboxOpen(false);
+      setZoomed(false);
+      setComboIds([]);
       setVariant(activeProduct.variants[0] || "3 No. (7-8 in)");
       setQty(1);
       setIsGift(false);
@@ -76,6 +84,34 @@ export function ProductModal() {
   const related = products
     .filter((p) => p.id !== activeProduct.id)
     .slice(0, 4);
+  const shringarPairings = products
+    .filter(
+      (p) =>
+        p.id !== activeProduct.id &&
+        p.inStock &&
+        (p.category === "shringar" || p.category === "seva") &&
+        activeProduct.category !== "shringar" &&
+        activeProduct.category !== "seva"
+    )
+    .slice(0, 2);
+
+  const handleLoupeMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!zoomed) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+    setZoomOrigin(`${x.toFixed(1)}% ${y.toFixed(1)}%`);
+  };
+
+  const handleAddWithBundle = () => {
+    addToCart(activeProduct, variant, qty, isGift ? giftNote : "");
+    for (const id of comboIds) {
+      const pairing = shringarPairings.find((p) => p.id === id);
+      if (pairing) {
+        addToCart(pairing, pairing.variants[0], 1, "");
+      }
+    }
+  };
 
   const handleShare = async () => {
     const shareUrl = `${window.location.origin}/#${activeProduct.slug}`;
@@ -172,16 +208,55 @@ export function ProductModal() {
           </div>
 
           <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6">
-            {/* Image Gallery */}
+            {/* Image Gallery with 2x HD Embroidery Loupe Zoom */}
             <div className="md:col-span-6 space-y-3">
-              <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#0C0709] border border-[#B7A89A]/25">
+              <div
+                onPointerMove={handleLoupeMove}
+                onClick={() => setZoomed((z) => !z)}
+                className={`relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#0C0709] border border-[#B7A89A]/25 ${
+                  zoomed ? "cursor-zoom-out" : "cursor-zoom-in"
+                }`}
+              >
                 <img
                   src={images[imgIdx]}
                   alt={activeProduct.name}
-                  className="w-full h-full object-cover"
+                  style={{
+                    transform: zoomed ? "scale(2)" : "scale(1)",
+                    transformOrigin: zoomOrigin,
+                  }}
+                  className="w-full h-full object-cover transition-transform duration-200 select-none"
                 />
                 <button
-                  onClick={() => setLightboxOpen(true)}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setZoomed((z) => !z);
+                  }}
+                  aria-label="Toggle 2x embroidery zoom"
+                  className={`absolute bottom-3 left-3 h-9 px-3 rounded-full border font-mono text-[10px] font-bold uppercase flex items-center gap-1.5 cursor-pointer ${
+                    zoomed
+                      ? "bg-[#E8DCC6] text-[#0C0709] border-[#E8DCC6]"
+                      : "bg-[#0C0709]/85 text-[#E8DCC6] border-[#B7A89A]/40"
+                  }`}
+                >
+                  {zoomed ? (
+                    <>
+                      <ZoomOut className="w-3.5 h-3.5" />
+                      <span>1x Reset</span>
+                    </>
+                  ) : (
+                    <>
+                      <ZoomIn className="w-3.5 h-3.5 text-[#F3C78A]" />
+                      <span>2x Embroidery</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxOpen(true);
+                  }}
                   aria-label="Zoom image"
                   className="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-[#0C0709]/85 text-[#E8DCC6] border border-[#B7A89A]/40 flex items-center justify-center cursor-pointer"
                 >
@@ -355,24 +430,79 @@ export function ProductModal() {
                 )}
               </div>
 
+              {/* Complete Thakurji's Shringar 1-Tap Bundle Pairing */}
+              {shringarPairings.length > 0 && (
+                <div className="rounded-2xl bg-[#0C0709]/85 border border-[#F3C78A]/28 p-3 space-y-2">
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#F3C78A] flex items-center gap-1.5">
+                    <Sparkles className="w-3 h-3" />
+                    <span>Complete Thakurji&apos;s Shringar Set</span>
+                  </p>
+                  <div className="space-y-1.5">
+                    {shringarPairings.map((item) => {
+                      const picked = comboIds.includes(item.id);
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() =>
+                            setComboIds((prev) =>
+                              picked
+                                ? prev.filter((id) => id !== item.id)
+                                : [...prev, item.id]
+                            )
+                          }
+                          className={`w-full flex items-center justify-between gap-2 p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                            picked
+                              ? "bg-[#722F37]/45 border-[#F3C78A] text-[#FFF8EC]"
+                              : "bg-[#160C10]/80 border-[#B7A89A]/20 text-[#E8DCC6]"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <img
+                              src={item.images[0]}
+                              alt={item.name}
+                              className="w-8 h-8 rounded-lg object-cover shrink-0"
+                            />
+                            <div className="min-w-0">
+                              <p className="text-[11px] font-semibold truncate">
+                                + {item.name}
+                              </p>
+                              <p className="font-mono text-[9.5px] text-[#F3C78A]">
+                                {formatPrice(item.price)}
+                              </p>
+                            </div>
+                          </div>
+                          <span
+                            className={`shrink-0 px-2 py-0.5 rounded-full font-mono text-[9px] font-bold uppercase ${
+                              picked
+                                ? "bg-[#F3C78A] text-[#0C0709]"
+                                : "border border-[#B7A89A]/35 text-[#B7A89A]"
+                            }`}
+                          >
+                            {picked ? "Paired ✓" : "+ Pair"}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               {/* Add to Cart + Buy on WhatsApp with WebGL ShaderActionButton */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                 <ShaderActionButton
                   variant="dark"
                   useWebGL={false}
                   disabled={!activeProduct.inStock}
-                  onClick={() =>
-                    addToCart(
-                      activeProduct,
-                      variant,
-                      qty,
-                      isGift ? giftNote : ""
-                    )
-                  }
+                  onClick={handleAddWithBundle}
                   className="h-12 text-sm font-semibold"
                 >
                   <ShoppingBag className="w-4 h-4" />
-                  <span>Add to Cart</span>
+                  <span>
+                    {comboIds.length > 0
+                      ? `Add Look + ${comboIds.length} Pairing`
+                      : "Add to Cart"}
+                  </span>
                 </ShaderActionButton>
 
                 <ShaderActionButton

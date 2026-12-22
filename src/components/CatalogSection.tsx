@@ -6,6 +6,7 @@ import {
   Check,
   Heart,
   MessageCircle,
+  RefreshCw,
   RotateCcw,
   ShoppingBag,
   SlidersHorizontal,
@@ -370,9 +371,15 @@ function ProductCard({
   const [selectedVariant, setSelectedVariant] = useState(
     product.variants[0] || "3 No. (7-8 in)"
   );
+  const [imgSide, setImgSide] = useState(0);
   const [justAdded, setJustAdded] = useState(false);
+
   const wished = wishlistIds.includes(product.id);
   const savings = getSavingsPercent(product.price, product.compareAtPrice);
+  const hasBackView = product.images.length > 1;
+  const activeSrc =
+    product.images[imgSide % Math.max(product.images.length, 1)] ||
+    "/images/placeholders/poshak-default.svg";
   const avgRating =
     product.reviews.length > 0
       ? (
@@ -399,31 +406,49 @@ function ProductCard({
         ease: [0.16, 1, 0.3, 1],
       }}
       whileHover={{ y: -6 }}
-      className="group glass-burgundy rounded-[22px] sm:rounded-3xl overflow-hidden flex flex-col justify-between shadow-[0_14px_34px_rgba(0,0,0,0.45)] hover:shadow-[0_24px_56px_rgba(114,47,55,0.45)] hover:border-[#E8DCC6]/65 transition-all duration-300"
+      className="group glass-burgundy filigree-card rounded-[22px] sm:rounded-3xl overflow-hidden flex flex-col justify-between hover:shadow-[0_24px_56px_rgba(114,47,55,0.45)] hover:border-[#F3C78A]/65 transition-all duration-300"
     >
       {/* 4:5 Image Frame */}
-      <div className="relative aspect-[4/5] bg-[#0C0709] overflow-hidden">
+      <div className="relative aspect-[4/5] bg-[#0C0709] overflow-hidden ring-1 ring-inset ring-[#F3C78A]/18">
         <button
           onClick={() => setActiveProduct(product)}
           className="w-full h-full block cursor-pointer"
         >
           <img
-            src={product.images[0] || "/images/placeholders/poshak-default.svg"}
+            src={activeSrc}
             alt={product.name}
-            className={`w-full h-full object-cover transition-transform duration-700 ${
-              product.images[1]
-                ? "group-hover:opacity-0 group-hover:scale-105"
-                : "group-hover:scale-108"
-            }`}
+            style={{ filter: "brightness(1.03) contrast(1.03) saturate(1.06)" }}
+            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-106"
           />
-          {product.images[1] && (
+          {hasBackView && imgSide === 0 && (
             <img
               src={product.images[1]}
-              alt={`${product.name} alternate view`}
-              className="absolute inset-0 w-full h-full object-cover opacity-0 scale-105 group-hover:opacity-100 group-hover:scale-100 transition-all duration-500"
+              alt={`${product.name} back view`}
+              className="hidden sm:block absolute inset-0 w-full h-full object-cover opacity-0 scale-105 group-hover:opacity-100 group-hover:scale-100 transition-all duration-500"
             />
           )}
         </button>
+
+        {/* Warm Temple Studio Vignette Rim */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,transparent_54%,rgba(12,7,9,0.52)_100%)]"
+        />
+
+        {/* Mobile + Touch Front / Back View Flipper Pill (for multi-photo poshaks) */}
+        {hasBackView && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setImgSide((s) => (s + 1) % product.images.length);
+            }}
+            className="absolute bottom-2 left-2 z-20 px-2 py-1 rounded-full bg-[#0C0709]/82 backdrop-blur-md border border-[#F3C78A]/45 text-[#FAF3E7] font-mono text-[8.5px] font-bold uppercase tracking-wider flex items-center gap-1 shadow-md cursor-pointer active:scale-90 transition-transform"
+          >
+            <RefreshCw className="w-2.5 h-2.5 text-[#F3C78A]" />
+            <span>{imgSide === 0 ? "Back ↻" : "Front ↻"}</span>
+          </button>
+        )}
 
         {/* Subtle Hover Quick View Pill */}
         <button

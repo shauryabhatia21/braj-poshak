@@ -99,30 +99,38 @@ const TESTIMONIALS = [
     name: "Meenakshi Sharma",
     city: "Muzaffarnagar, UP",
     rating: 5,
+    slug: "basant-utsav-zari-silk-poshak",
+    lookTitle: "Basant Utsav Zari Silk",
     text: "The Basant Utsav poshak for Janmashtami was breathtaking. The zari work glowed like moonlight—Thakurji looked truly royal.",
   },
   {
     name: "Pooja Bansal",
     city: "Noida (Sector 62), UP",
     rating: 5,
+    slug: "mor-pankh-mukut-bansuri-set",
+    lookTitle: "Mor Pankh Mukut & Bansuri",
     text: "Ordered poshak and Mor Pankh mukut in Noida. Fabric quality, protective box packaging, and fast delivery exceeded expectations!",
   },
   {
     name: "Ramesh Agarwal",
     city: "Muzaffarnagar, UP",
     rating: 5,
+    slug: "jyoti-mahatsav-led-aarti-poshak",
+    lookTitle: "Jyoti Mahatsav LED Aarti",
     text: "Ordered the Jyoti Mahatsav LED poshak for evening aarti. The warm lights twinkled so serenely that everyone in our mandir smiled.",
   },
   {
     name: "Sunita Joshi",
     city: "Noida (Sector 18), UP",
     rating: 5,
+    slug: "nitya-seva-cotton-poshak",
+    lookTitle: "Nitya Seva Mulmul",
     text: "The Nitya Seva cotton poshak is ultra soft for daily morning shringar. Direct WhatsApp customization made sizing effortless.",
   },
 ];
 
 export function ShowcaseSections() {
-  const { settings } = useStore();
+  const { settings, products, setActiveProduct } = useStore();
   const [activePillar, setActivePillar] = useState(0);
   const [testimonialIdx, setTestimonialIdx] = useState(0);
 
@@ -499,9 +507,26 @@ export function ShowcaseSections() {
                 <p className="font-serif text-lg sm:text-xl leading-relaxed text-[#E8DCC6] font-semibold">
                   &ldquo;{currentTestimonial.text}&rdquo;
                 </p>
-                <p className="mt-4 font-mono text-xs uppercase tracking-wider text-[#B7A89A]">
-                  {currentTestimonial.name} • {currentTestimonial.city}
-                </p>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-mono text-xs uppercase tracking-wider text-[#B7A89A]">
+                    {currentTestimonial.name} • {currentTestimonial.city}
+                  </p>
+                  {(() => {
+                    const featured = products.find(
+                      (p) => p.slug === currentTestimonial.slug
+                    );
+                    if (!featured) return null;
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => setActiveProduct(featured)}
+                        className="px-3 py-1 rounded-full glass-gold-rim font-mono text-[10px] font-bold uppercase tracking-wider text-[#F3C78A] hover:text-[#FFF8EC] cursor-pointer"
+                      >
+                        View {currentTestimonial.lookTitle} →
+                      </button>
+                    );
+                  })()}
+                </div>
               </motion.div>
             </AnimatePresence>
 

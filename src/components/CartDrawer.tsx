@@ -7,6 +7,7 @@ import {
   Minus,
   Plus,
   ShoppingBag,
+  Sparkles,
   Tag,
   Trash2,
   X,
@@ -119,6 +120,44 @@ export function CartDrawer() {
                 </div>
               ) : (
                 <>
+                  {/* Complimentary Seva Box / RADHE200 Progress Meter */}
+                  <div className="rounded-2xl bg-[#0C0709]/85 border border-[#F3C78A]/25 p-3 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="flex items-center gap-1.5 font-medium text-[#FAF3E7]">
+                        <Sparkles className="w-3.5 h-3.5 text-[#F3C78A] shrink-0" />
+                        {cartSummary.subtotal >= 1999 ? (
+                          <span>Unlocked: Free Sacred Tulsi Card &amp; RADHE200!</span>
+                        ) : (
+                          <span>
+                            Add{" "}
+                            <strong className="text-[#F3C78A]">
+                              {formatPrice(1999 - cartSummary.subtotal)}
+                            </strong>{" "}
+                            to unlock RADHE200 (₹200 OFF)
+                          </span>
+                        )}
+                      </span>
+                      <span className="font-mono text-[10px] text-[#F3C78A] font-bold">
+                        {Math.min(
+                          100,
+                          Math.round((cartSummary.subtotal / 1999) * 100)
+                        )}
+                        %
+                      </span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-[#160C10] overflow-hidden">
+                      <div
+                        style={{
+                          width: `${Math.min(
+                            100,
+                            Math.round((cartSummary.subtotal / 1999) * 100)
+                          )}%`,
+                        }}
+                        className="h-full rounded-full bg-gradient-to-r from-[#722F37] via-[#F3C78A] to-[#FFF8EC] transition-all duration-300"
+                      />
+                    </div>
+                  </div>
+
                   {cart.map((item) => (
                     <div
                       key={item.key}
@@ -232,24 +271,35 @@ export function CartDrawer() {
                         </button>
                       </div>
                     ) : (
-                      <form onSubmit={handleApplyCoupon} className="flex gap-2">
-                        <input
-                          type="text"
-                          placeholder="Enter code (e.g. BRAJ10)"
-                          value={couponInput}
-                          onChange={(e) =>
-                            setCouponInput(e.target.value.toUpperCase())
-                          }
-                          className="flex-1 h-10 px-3 rounded-xl bg-[#160C10] border border-[#B7A89A]/30 font-mono text-xs text-[#E8DCC6] uppercase placeholder:normal-case placeholder:text-[#B7A89A]/65"
-                        />
-                        <button
-                          type="submit"
-                          disabled={checkingCoupon}
-                          className="px-4 h-10 rounded-xl bg-[#E8DCC6] text-[#0C0709] font-mono text-xs font-bold uppercase cursor-pointer"
-                        >
-                          {checkingCoupon ? "..." : "Apply"}
-                        </button>
-                      </form>
+                      <div className="space-y-2">
+                        <form onSubmit={handleApplyCoupon} className="flex gap-2">
+                          <input
+                            type="text"
+                            placeholder="Enter code (e.g. BRAJ10)"
+                            value={couponInput}
+                            onChange={(e) =>
+                              setCouponInput(e.target.value.toUpperCase())
+                            }
+                            className="flex-1 h-10 px-3 rounded-xl bg-[#160C10] border border-[#B7A89A]/30 font-mono text-xs text-[#E8DCC6] uppercase placeholder:normal-case placeholder:text-[#B7A89A]/65"
+                          />
+                          <button
+                            type="submit"
+                            disabled={checkingCoupon}
+                            className="px-4 h-10 rounded-xl bg-[#E8DCC6] text-[#0C0709] font-mono text-xs font-bold uppercase cursor-pointer"
+                          >
+                            {checkingCoupon ? "..." : "Apply"}
+                          </button>
+                        </form>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => applyCouponCode("BRAJ10")}
+                            className="px-2.5 py-1 rounded-full bg-[#722F37]/50 border border-[#F3C78A]/35 font-mono text-[10px] font-bold text-[#F3C78A] hover:bg-[#722F37] cursor-pointer"
+                          >
+                            Tap to Apply BRAJ10 (10% OFF)
+                          </button>
+                        </div>
+                      </div>
                     )}
 
                     {(couponMsg || cartSummary.couponError) && (

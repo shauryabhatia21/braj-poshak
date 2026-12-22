@@ -17,6 +17,8 @@ import {
   ShoppingBag,
   Sparkles,
   Sun,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-react";
 import { useStore } from "./StoreProvider";
@@ -64,6 +66,8 @@ export function Navbar() {
     setActiveCategory,
     bestSellersOnly,
     setBestSellersOnly,
+    chimeEnabled,
+    toggleChime,
     showToast,
   } = useStore();
 
@@ -282,6 +286,23 @@ export function Navbar() {
               >
                 <Search className="w-3.5 h-3.5 text-[#B7A89A]" />
                 <span>Search</span>
+              </button>
+
+              <button
+                onClick={toggleChime}
+                aria-label={chimeEnabled ? "Mute chimes" : "Enable temple chimes"}
+                title={chimeEnabled ? "Mute chimes" : "Enable temple chimes"}
+                className={`hidden sm:flex w-9 h-9 rounded-full items-center justify-center border transition-all cursor-pointer ${
+                  chimeEnabled
+                    ? "bg-[#722F37]/75 border-[#F3C78A]/60 text-[#F3C78A]"
+                    : "glass-latte text-[#B7A89A] hover:text-[#E8DCC6]"
+                }`}
+              >
+                {chimeEnabled ? (
+                  <Volume2 className="w-4 h-4" />
+                ) : (
+                  <VolumeX className="w-4 h-4" />
+                )}
               </button>
 
               <button

@@ -10,12 +10,12 @@
   --color-cream-pure: #fff8ec;
   --color-latte: #b7a89a;
   --color-champagne: #f3c78a;
-  --font-royal: "Playfair Display", "Cinzel", Georgia, serif;
+  --font-royal: "Cinzel", Georgia, serif;
   --font-display: "Playfair Display", Georgia, serif;
-  --font-serif: "Playfair Display", Georgia, serif;
-  --font-script: "Playfair Display", Georgia, serif;
+  --font-serif: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --font-script: "Great Vibes", "Playfair Display", cursive;
   --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-mono: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Plus Jakarta Sans", monospace;
 }
 
 @layer base {
@@ -167,6 +167,33 @@
   }
   50% {
     transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes petal-drift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0) rotate(0deg) scale(0.85);
+  }
+  18% {
+    opacity: 0.55;
+  }
+  82% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(24px, 76px, 0) rotate(42deg) scale(1.06);
+  }
+}
+
+@keyframes kenburns-subtle {
+  0%,
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.045) translate3d(0, -1.2%, 0);
   }
 }
 
@@ -335,6 +362,27 @@
 
   .font-royal {
     font-family: var(--font-royal);
+  }
+
+  .font-script {
+    font-family: var(--font-script);
+  }
+
+  .animate-petal-drift {
+    will-change: transform, opacity;
+    animation: petal-drift 10s ease-in-out infinite;
+  }
+
+  .animate-kenburns {
+    will-change: transform;
+    animation: kenburns-subtle 14s ease-in-out infinite;
+  }
+
+  .filigree-card {
+    box-shadow:
+      0 18px 42px rgba(0, 0, 0, 0.52),
+      inset 0 0 0 1px rgba(243, 199, 138, 0.16),
+      inset 0 1px 0 rgba(255, 248, 236, 0.16);
   }
 
   .animate-gold-shimmer {
