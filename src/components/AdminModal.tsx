@@ -724,7 +724,7 @@ export function AdminModal() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="shauryabhatia177@gmail.com"
+                    placeholder="brajposhakbyshaurya@gmail.com"
                     className="w-full h-11 px-3.5 rounded-xl bg-[#160C10] border border-[#B7A89A]/35 text-sm text-[#E8DCC6]"
                   />
                 </div>
