@@ -205,15 +205,31 @@ export function StoreProvider({
           categories?: CategoryItem[];
           products?: Product[];
           settings?: StoreSettings;
+          activeCoupons?: Coupon[];
         };
         if (Array.isArray(data.categories) && data.categories.length > 0) {
           setCategories(data.categories);
         }
         if (Array.isArray(data.products)) {
           setProducts(data.products);
+          const liveIds = new Set(data.products.map((p) => p.id));
           setActiveProduct((prev) =>
             prev ? data.products!.find((p) => p.id === prev.id) ?? null : null
           );
+          setWishlistIds((prev) => {
+            const next = prev.filter((id) => liveIds.has(id));
+            return next.length === prev.length ? prev : next;
+          });
+        }
+        if (Array.isArray(data.activeCoupons)) {
+          setAppliedCoupon((prev) => {
+            if (!prev) return null;
+            return (
+              data.activeCoupons!.find(
+                (c) => c.code.toUpperCase() === prev.code.toUpperCase()
+              ) ?? null
+            );
+          });
         }
         if (data.settings) setSettings(data.settings);
       }
@@ -234,9 +250,15 @@ export function StoreProvider({
         refreshStore();
       }
     };
+    const pollId = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        refreshStore();
+      }
+    }, 15000);
     window.addEventListener("focus", handleFocus);
     document.addEventListener("visibilitychange", handleVisibility);
     return () => {
+      window.clearInterval(pollId);
       window.removeEventListener("focus", handleFocus);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
@@ -259,14 +281,19 @@ export function StoreProvider({
     }
   }, []);
 
-  // Keep persisted cart synced whenever admin edits price, photo, or name
+  // Keep persisted cart synced whenever admin edits price, photo, name, or removes product
   useEffect(() => {
     if (products.length === 0) return;
+    const byId = new Map(products.map((p) => [p.id, p]));
     setCart((prev) => {
       let changed = false;
-      const next = prev.map((item) => {
-        const live = products.find((p) => p.id === item.productId);
-        if (!live) return item;
+      const next: CartItem[] = [];
+      for (const item of prev) {
+        const live = byId.get(item.productId);
+        if (!live) {
+          changed = true;
+          continue;
+        }
         const liveImg = live.images[0] || item.image;
         if (
           live.price !== item.price ||
@@ -274,10 +301,11 @@ export function StoreProvider({
           live.name !== item.name
         ) {
           changed = true;
-          return { ...item, price: live.price, image: liveImg, name: live.name };
+          next.push({ ...item, price: live.price, image: liveImg, name: live.name });
+        } else {
+          next.push(item);
         }
-        return item;
-      });
+      }
       return changed ? next : prev;
     });
   }, [products]);

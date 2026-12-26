@@ -10,6 +10,7 @@ export async function GET() {
       categories: store.categories,
       products: store.products,
       settings: store.settings,
+      activeCoupons: store.coupons.filter((c) => c.active),
     },
     {
       headers: {

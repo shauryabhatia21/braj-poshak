@@ -88,9 +88,23 @@ export function AdminModal() {
   const [couponDesc, setCouponDesc] = useState("");
 
   const [waNumber, setWaNumber] = useState(settings.whatsappNumber);
+  const [contactEmailInput, setContactEmailInput] = useState(settings.contactEmail);
+  const [brandTaglineInput, setBrandTaglineInput] = useState(settings.brandTagline);
+  const [logoUrl, setLogoUrl] = useState(
+    settings.brandImages?.logo || "/images/logo.jpg"
+  );
+  const [krishnaUrl, setKrishnaUrl] = useState(
+    settings.brandImages?.krishna || "/images/krishna.jpg"
+  );
+  const [radhaUrl, setRadhaUrl] = useState(
+    settings.brandImages?.radha || "/images/radha.jpg"
+  );
   const [announcementText, setAnnouncementText] = useState(
     settings.announcements.join("\n")
   );
+  const [subscribers, setSubscribers] = useState<
+    Array<{ email: string; subscribedAt: string }>
+  >([]);
 
   const [catEditingId, setCatEditingId] = useState<string | null>(null);
   const [catLabel, setCatLabel] = useState("");
@@ -107,6 +121,11 @@ export function AdminModal() {
 
   useEffect(() => {
     setWaNumber(settings.whatsappNumber);
+    setContactEmailInput(settings.contactEmail);
+    setBrandTaglineInput(settings.brandTagline);
+    setLogoUrl(settings.brandImages?.logo || "/images/logo.jpg");
+    setKrishnaUrl(settings.brandImages?.krishna || "/images/krishna.jpg");
+    setRadhaUrl(settings.brandImages?.radha || "/images/radha.jpg");
     setAnnouncementText(settings.announcements.join("\n"));
   }, [settings]);
 
@@ -120,9 +139,10 @@ export function AdminModal() {
 
   const loadAdminExtras = async () => {
     try {
-      const [cRes, fbRes] = await Promise.all([
+      const [cRes, fbRes, subRes] = await Promise.all([
         fetch("/api/admin/coupons", { cache: "no-store" }),
         fetch("/api/admin/firebase-sync", { cache: "no-store" }),
+        fetch("/api/subscribers", { cache: "no-store" }),
       ]);
       if (cRes.ok) {
         const cData = (await cRes.json()) as { coupons?: Coupon[] };
@@ -131,6 +151,12 @@ export function AdminModal() {
       if (fbRes.ok) {
         const fbData = (await fbRes.json()) as FirebaseStatus;
         setFirebaseStatus(fbData);
+      }
+      if (subRes.ok) {
+        const subData = (await subRes.json()) as {
+          subscribers?: Array<{ email: string; subscribedAt: string }>;
+        };
+        setSubscribers(subData.subscribers || []);
       }
     } catch {
       // ignore optional load errors
@@ -572,6 +598,43 @@ export function AdminModal() {
     }
   };
 
+  const uploadSingleImage = async (rawFile: File): Promise<string | null> => {
+    const file = await compressForMobile(rawFile);
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await fetch("/api/upload", { method: "POST", body: fd });
+    if (res.status === 401) {
+      setAuthenticated(false);
+      showToast("Session expired — please sign in again");
+      return null;
+    }
+    const data = (await res.json()) as { url?: string; error?: string };
+    if (res.ok && data.url) {
+      return data.url;
+    }
+    if (data.error) showToast(data.error);
+    return null;
+  };
+
+  const handleSingleImageUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    onUploaded: (url: string) => void
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const url = await uploadSingleImage(file);
+      if (url) {
+        onUploaded(url);
+        showToast("Photo uploaded & ready!");
+      }
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  };
+
   const saveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     const res = await fetch("/api/admin/settings", {
@@ -579,6 +642,13 @@ export function AdminModal() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         whatsappNumber: waNumber,
+        contactEmail: contactEmailInput,
+        brandTagline: brandTaglineInput,
+        brandImages: {
+          logo: logoUrl,
+          krishna: krishnaUrl,
+          radha: radhaUrl,
+        },
         announcements: announcementText
           .split("\n")
           .map((l) => l.trim())
@@ -1211,6 +1281,16 @@ export function AdminModal() {
                           onChange={(e) => setCatImage(e.target.value)}
                           className="flex-1 h-10 px-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 text-xs"
                         />
+                        <label className="px-4 h-10 rounded-full border border-dashed border-[#B7A89A]/50 font-mono text-[10px] font-bold uppercase flex items-center justify-center gap-1.5 cursor-pointer hover:border-[#F3C78A]">
+                          <ImagePlus className="w-3.5 h-3.5" />
+                          <span>{uploading ? "..." : "Upload"}</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => handleSingleImageUpload(e, setCatImage)}
+                            className="hidden"
+                          />
+                        </label>
                         <button
                           type="submit"
                           disabled={savingCat}
@@ -1581,17 +1661,86 @@ export function AdminModal() {
                       onSubmit={saveSettings}
                       className="rounded-3xl bg-[#160C10] border border-[#B7A89A]/30 p-4 space-y-4"
                     >
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#B7A89A] mb-1">
+                            WhatsApp Order Number (with country code)
+                          </label>
+                          <input
+                            type="text"
+                            value={waNumber}
+                            onChange={(e) => setWaNumber(e.target.value)}
+                            className="w-full h-10 px-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 font-mono text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#B7A89A] mb-1">
+                            Studio Contact Email
+                          </label>
+                          <input
+                            type="email"
+                            value={contactEmailInput}
+                            onChange={(e) => setContactEmailInput(e.target.value)}
+                            className="w-full h-10 px-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 font-mono text-xs"
+                          />
+                        </div>
+                      </div>
+
                       <div>
                         <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#B7A89A] mb-1">
-                          WhatsApp Order Number (with country code)
+                          Brand Tagline
                         </label>
                         <input
                           type="text"
-                          value={waNumber}
-                          onChange={(e) => setWaNumber(e.target.value)}
-                          className="w-full h-10 px-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 font-mono text-xs"
+                          value={brandTaglineInput}
+                          onChange={(e) => setBrandTaglineInput(e.target.value)}
+                          className="w-full h-10 px-3 rounded-xl bg-[#0C0709] border border-[#B7A89A]/35 text-xs"
                         />
                       </div>
+
+                      <div>
+                        <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#B7A89A] mb-2">
+                          Brand &amp; Sanctuary Photos (Saved to Cloud / Media)
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                          {(
+                            [
+                              ["Brand Logo", logoUrl, setLogoUrl],
+                              ["Shri Krishna", krishnaUrl, setKrishnaUrl],
+                              ["Radha Rani", radhaUrl, setRadhaUrl],
+                            ] as const
+                          ).map(([lbl, url, setter]) => (
+                            <div
+                              key={lbl}
+                              className="rounded-2xl bg-[#0C0709] border border-[#B7A89A]/25 p-2.5 flex items-center gap-2.5"
+                            >
+                              <img
+                                src={url}
+                                alt={lbl}
+                                className="w-10 h-10 rounded-xl object-cover shrink-0"
+                              />
+                              <div className="min-w-0 flex-1">
+                                <p className="font-mono text-[9.5px] uppercase text-[#B7A89A] mb-1">
+                                  {lbl}
+                                </p>
+                                <label className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full glass-latte font-mono text-[9px] font-bold uppercase cursor-pointer">
+                                  <ImagePlus className="w-3 h-3" />
+                                  <span>{uploading ? "..." : "Change"}</span>
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={(e) =>
+                                      handleSingleImageUpload(e, setter)
+                                    }
+                                    className="hidden"
+                                  />
+                                </label>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
                       <div>
                         <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#B7A89A] mb-1">
                           Announcement Ticker Lines (one per line)
@@ -1610,6 +1759,27 @@ export function AdminModal() {
                         Save Settings
                       </button>
                     </form>
+
+                    {subscribers.length > 0 && (
+                      <div className="rounded-3xl bg-[#160C10] border border-[#B7A89A]/30 p-4 space-y-2">
+                        <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#B7A89A]">
+                          Drop Alert Subscribers ({subscribers.length})
+                        </p>
+                        <div className="max-h-36 overflow-y-auto space-y-1 text-xs font-mono text-[#E8DCC6]/85">
+                          {subscribers.map((s) => (
+                            <div
+                              key={s.email}
+                              className="flex items-center justify-between py-1 border-b border-[#B7A89A]/10"
+                            >
+                              <span className="truncate">{s.email}</span>
+                              <span className="text-[10px] text-[#B7A89A] shrink-0">
+                                {s.subscribedAt.slice(0, 10)}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
